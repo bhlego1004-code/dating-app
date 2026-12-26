@@ -207,7 +207,7 @@ const CLING=['뭐해?','왜 연락 안 해','나 잊었어?','보고 싶어','�
 let openK=-1;
 function toast(k,text){document.querySelector('.toast')?.remove();const t=document.createElement('button');t.className='toast';t.textContent='💬 '+P[k].n+': '+mask(text);t.onclick=()=>{t.remove();if(favs[k]&&age>=19&&my.g)chat(P[k],favs[k])};document.body.append(t);setTimeout(()=>t.remove(),5000)}
 function ping(k){const f=favs[k],p=P[k],cling=p.ty==='집착형';if(!f||!p||(openK===+k&&app.querySelector('#log'))||(f.unread||0)>=(cling?20:5))return;
- const pool=false?(cling?[11,12,13,14]:[8,9,10]).map(n=>loc(p,n)):cling?CLING:PING[p.t],n=cling?2+(Math.random()*3|0):1;let text='';
+ const pool=false?(cling?[11,12,13,14]:[8,9,10]).map(n=>loc(p,n)):p.a>=45?['식사는 하셨어요?','오늘 날씨가 참 좋네요','문득 생각나서 안부 전해요','따뜻하게 입고 다니세요','주말에 바람 쐬러 갈까 하는데 어떠세요?','오늘도 고생 많으셨어요 ☕']:cling?CLING:PING[p.t],n=cling?2+(Math.random()*3|0):1;let text='';
  for(let j=0;j<n;j++){text=pool[Math.random()*pool.length|0];f.hist.push({who:p.n,text})}
  f.hist=f.hist.filter((h,i,a)=>h.who!==p.n||!h.text||a.findIndex(x=>x.who===p.n&&x.text===h.text)===i);let got=n;if(Math.random()<.3){const keys=Object.keys(SCENE);f.hist.push({who:p.n,photo:keys[Math.random()*keys.length|0]});got++;text+=' 📷'}
  f.hist=trim(f.hist);f.unread=(f.unread||0)+got;saveFavs();toast(k,text)}
@@ -491,7 +491,7 @@ add('happy',/좋은 일|신나|행복|합격|성공|월급|생일|당첨|기분 
 무슨 일인지 자세히 말해줘요|무슨 일인데 자세히`,`
 진짜 잘됐다|진짜 잘됐다
 이건 한턱내야 하는데요|이건 한턱 쏴야지`);
-add('looks',/예쁘|이쁘|잘생|귀엽|귀여|멋있|멋지|훈훈|스타일/,1,`
+add('looks',/예쁘|이쁘|잘생|귀엽|귀여|멋있|멋지|훈훈|스타일|미인|고우시|곱다|우아|근사/,1,`
 갑자기요? 부끄럽게|갑자기? 부끄럽게
 에이 사진발이에요|에이 사진발이야
 그런 말 자주 해요? 선수 아니죠?|그런 말 자주 해? 선수 아니지?
@@ -638,7 +638,7 @@ add('jealous',/다른 (사람|남자|여자|애)|딴 (사람|남자|여자|애)|
 지금은 그쪽이랑 얘기하는 게 제일 재밌어요|지금은 너랑 얘기하는 게 제일 재밌어
 질투해요? 귀엽네|질투해? 귀엽네
 그런 건 천천히 증명할게요|그건 천천히 보여줄게`);
-add('breakup',/그만 (하자|연락)|연락하지 마|잘 지내|끝내자|헤어지/,-1,`
+add('breakup',/그만 (하자|연락)|연락하지 마|잘 지내(?!\s*(세요|시죠|셨|요\?|\?|고 ?있))|끝내자|헤어지/,-1,`
 갑자기요? 제가 뭐 서운하게 했어요?|갑자기? 내가 뭐 서운하게 했어?
 아쉽지만 그쪽 마음 존중할게요|아쉽지만 네 마음 존중할게`);
 add('tease',/바보|멍청|못난이|꼬맹이|노잼|재미없|답답|이상해|이상한/,0,`
@@ -1127,6 +1127,42 @@ const BULK=String.raw`
 이불 밖은 위험하니까요|이불 밖은 위험해
 제가 모닝톡 보내줄까요?|내가 모닝톡 보내줄까?
 >보통 몇 시에 일어나요?|보통 몇 시에 일어나?
+@health_old|1|혈압|당뇨|관절|무릎|허리(가| )|건강 ?(검진|챙|은|어때)|영양제|갱년기|노안
+건강이 제일 큰 재산이더라고요|건강이 제일 큰 재산이야
+무리하지 말고 쉬엄쉬엄 해요|무리하지 말고 쉬엄쉬엄 해
+저도 요즘 영양제 하나씩 늘고 있어요|나도 영양제가 하나씩 늘어
+>병원은 다녀오셨어요?|병원은 다녀왔어?
+<잘 관리하면 괜찮아질 거예요|잘 관리하면 괜찮아질 거야
+@children|1|아들|딸(이|은|도|을| |$)|자녀|애들(이|은| )|아이(가|는|들)
+자녀 얘기할 때는 목소리도 달라지죠|자식 얘기는 목소리부터 달라지지
+키우느라 고생 많으셨겠어요|키우느라 고생 많았겠다
+다 크면 뿌듯하면서도 서운하대요|다 크면 뿌듯하면서 서운하대
+>몇 살이에요 자녀분은?|애는 몇 살이야?
+@divorce|1|이혼|사별|돌싱|재혼|혼자 ?(된 지|키)
+그런 얘기 꺼내기 쉽지 않았을 텐데 고마워요|꺼내기 쉽지 않았을 텐데 고마워
+지난 시간은 묻지 않을게요 지금이 중요하죠|지난 일은 안 물을게 지금이 중요하지
+천천히 알아가면 돼요|천천히 알아가면 돼
+@retire|1|은퇴|퇴직|정년|노후|연금
+긴 세월 정말 수고 많으셨어요|긴 세월 정말 수고 많았어
+이제 하고 싶던 걸 할 차례네요|이제 하고 싶던 거 할 차례네
+노후는 같이 웃을 사람이 있으면 반은 된 거예요|노후는 같이 웃을 사람 있으면 반은 된 거야
+>은퇴하면 뭐 해보고 싶으세요?|은퇴하면 뭐 해보고 싶어?
+@garden|1|텃밭|농사|상추|귀농|전원
+직접 키운 건 맛이 다르죠|직접 키운 건 맛이 달라
+흙 만지면 마음이 편해진대요|흙 만지면 마음이 편해진대
+수확하면 자랑해 주세요|수확하면 자랑해 줘
+>뭘 키우세요?|뭐 키워?
+@grandchild|1|손주|손자|손녀
+어머 한창 예쁠 때겠어요|어머 한창 예쁠 때겠다
+축하드려요 집안이 환해졌겠네요|축하해 집안이 환해졌겠네
+사진만 봐도 웃음이 나시겠어요|사진만 봐도 웃음 나겠다
+>얼마나 됐어요?|얼마나 됐어?
+@trot|1|트로트|임영웅|7080|옛날 ?노래|통기타
+저도 좋아해요 그 시절 노래가 참 좋아요|나도 좋아해 그 시절 노래 참 좋아
+옛 노래 들으면 그 시절이 떠오르죠|옛 노래 들으면 그 시절 생각나
+저도 흥얼거리게 되더라고요|나도 흥얼거리게 돼
+언제 한 곡 불러주세요|언제 한 곡 불러줘
+>제일 좋아하는 노래가 뭐예요?|최애곡 뭐야?
 `;
 const bulkIds=[];
 BULK.trim().split(/\n@/).forEach(block=>{const [head,...rows]=block.replace(/^@/,'').split('\n'),h=head.split('|'),id=h[0],r=[],q=[],a=[];
@@ -1655,13 +1691,30 @@ const special={
  meet:(p,w,love)=>love>=5?'좋아요 저도 만나보고 싶었어요|좋아 나도 보고 싶었어':love>=3?'음 조금만 더 얘기하고 정해요 근데 싫진 않아요|좀 더 얘기하고 정하자 싫진 않아':'아직은 조금 빠른 것 같아요|아직은 좀 빠른 듯'};
 function match(text){const hits=Object.values(T).filter(x=>x.re.test(text));
  const order=['bot','crazy','interview','newjob','exam','lost','hair','bought','late','complain','photoreq','address','politics','doyou','praise_me','comfort','wake','personality','stress','future','dislike','agegap','talent','provoke','what','sleepq','menu','rps','banmal','jondae','confess','breakup','miss','jealous','dadjoke','tf','punchline','tangsu','mint','cute_q','ideal','season','past','plan','hobbyq','height','job','who','age','where','mbti','contact','smoke','meet','flirt','looks','sad','happy'];
- const rank=x=>['headache','stomach','hurt','death_loss','car_accident','xmas','newyear','snow','lotto','lonely','boss','fight','oversleep','ifq'].includes(x.id)?.5:(order.indexOf(x.id)+1)||(bulkIds.includes(x.id)?(['ok','wow','dots','agree_q','disbelief','ifq','driveaway'].includes(x.id)?150:80):99);hits.sort((a,b)=>rank(a)-rank(b));return hits}
+ const rank=x=>['grandchild','health_old','children','divorce','retire','garden','trot','headache','stomach','hurt','death_loss','car_accident','xmas','newyear','snow','lotto','lonely','boss','fight','oversleep','ifq'].includes(x.id)?.5:(order.indexOf(x.id)+1)||(bulkIds.includes(x.id)?(['ok','wow','dots','agree_q','disbelief','ifq','driveaway'].includes(x.id)?150:80):99);hits.sort((a,b)=>rank(a)-rank(b));return hits}
 const kwOf=t=>{const w=t.replace(/[^가-힣a-zA-Z0-9 ]/g,' ').split(/\s+/).filter(x=>x.length>1&&!/^(그냥|나는|저는|약간|진짜|완전|그거|이거|요즘|오늘|좀|너는|근데)$/.test(x))[0];
  if(!w)return null;const k=w.replace(/(이에요|예요|이야|해요|했어|해|요|은|는|이|가|을|를|야)$/,'');return k.length>1&&k.length<8&&!/(했|었|았|겠|같|싶|있|없)$/.test(k)?k:null};
+// ===== 45세 이상 상대 =====
+const isOld=p=>p.a>=45;
+const YOUNG=/ㅋㅋㅋ|ㄱㄱ|ㅇㅇ|ㅇㅈ|ㄴㄴ|넹|어쩔|저쩔|완전 ?꿀|대박|킹받|갓생|애교|수업|과제|종강|개강|듀오|티어|랭크|네 ?컷|콘서트 함|뒹굴|편의점|침대에서|탕후루|인싸|MBTI 과몰입|급식|학식|알바|부모님은 언제나|엄마한테|2G/;
+const soft=t=>t.replace(/ㅋ{2,}/g,'ㅎㅎ').replace(/헐/g,'어머').replace(/완전/g,'정말').replace(/진짜/g,'정말').replace(/최애/g,'제일 좋아하는 것').replace(/ㅠㅠ/g,'..');
+const OLD=Object.fromEntries(Object.entries({
+greet:['반갑습니다 이렇게 인연이 닿네요|반가워 이렇게 인연이 닿네','안녕하세요 오늘 하루 잘 보내셨어요?|안녕 오늘 하루 잘 보냈어?','먼저 인사 주셔서 고마워요|먼저 인사해줘서 고마워'],
+howru:['덕분에 잘 지내고 있어요|덕분에 잘 지내','별일 없이 평안해요 그게 제일이죠|별일 없이 편안해 그게 제일이지','몸 안 아프면 좋은 하루예요|몸 안 아프면 좋은 하루지'],
+doing:['차 한 잔 마시면서 쉬고 있어요|차 한 잔 하면서 쉬는 중','동네 한 바퀴 걷고 들어왔어요|동네 한 바퀴 걷고 왔어','라디오 들으면서 정리 좀 하고 있었어요|라디오 들으면서 정리 중이었어','베란다 화분에 물 주던 참이에요|화분에 물 주던 참이야','뉴스 보다가 알림 소리에 왔어요|뉴스 보다가 알림 보고 왔어'],
+meal:['집에서 된장찌개 끓여 먹었어요|된장찌개 끓여 먹었어','간단히 나물 비빔밥 해 먹었어요|나물 비빔밥 해 먹었어','아직이에요 혼자 먹으려니 귀찮네요|아직이야 혼자 먹으려니 귀찮네','든든하게 먹었어요 식사는 거르지 마세요|든든히 먹었어 밥은 거르지 마'],
+weekend:['주말엔 가까운 산에 다녀올까 해요|주말엔 가까운 산 다녀올까 해','장 보고 밀린 집안일 좀 하려고요|장 보고 밀린 집안일 하려고','바람 쐬러 교외에 나가고 싶어요|바람 쐬러 교외 나가고 싶어'],
+sleep:['요즘은 새벽이면 눈이 떠져요|요즘은 새벽이면 눈이 떠져','일찍 자고 일찍 일어나는 편이에요|일찍 자고 일찍 일어나는 편이야'],
+music_q:['저는 이문세 노래를 자주 들어요|난 이문세 노래 자주 들어','김광석 노래는 언제 들어도 좋아요|김광석 노래는 언제 들어도 좋아','조용필 노래 나오면 따라 불러요|조용필 노래 나오면 따라 불러'],
+game:['게임은 잘 몰라요 가르쳐 주시면 배워볼게요|게임은 잘 몰라 알려주면 배워볼게','바둑이나 고스톱 정도는 해요|바둑이나 고스톱 정도는 해'],
+looks:['이 나이에 그런 말 들으니 쑥스럽네요|이 나이에 그런 말 들으니 쑥스럽다','좋게 봐주셔서 고마워요|좋게 봐줘서 고마워'],
+flirt:['어머 오랜만에 설레네요|어머 오랜만에 설레네','말씀을 참 예쁘게 하시네요|말을 참 예쁘게 하네'],
+meet:['좋지요 낮에 차 한 잔부터 해요|좋지 낮에 차 한 잔부터 하자','조용한 식당에서 천천히 얘기 나눠요|조용한 식당에서 천천히 얘기하자'],
+job:['{job} 일 한 지 꽤 오래됐어요|{job} 일 한 지 꽤 오래됐어']}).map(([k,v])=>[k,L(v.join('\n'))]));
 function reply({p,texts,photos,love,fav,hist,fake,liar,real,mem}){
  const all=texts.join(' ').trim(),last=texts[texts.length-1]||'';
  if(T.banmal.re.test(texts.join(' ')))mem.banmal=1;if(T.jondae.re.test(texts.join(' ')))mem.banmal=0;
- const cz=mem.banmal===1||mem.banmal!==0&&casual(p,love),lang=LANG[p.nat]?.[0],pickS=x=>x[cz?1:0]??x[0];
+ const cz=mem.banmal===1||mem.banmal!==0&&!isOld(p)&&casual(p,love),lang=LANG[p.nat]?.[0],pickS=x=>x[cz?1:0]??x[0];
  const out=(replies,score=0,action='none',extra={})=>({replies,score,action,photo:'',ko:[],...extra});
  const say=(pair,score,action)=>{const s=pair.split('|');return out([s[cz?1:0]],score,action)};
  // 안전 처리 (캐릭터 연기보다 우선)
@@ -1752,6 +1805,10 @@ function reply({p,texts,photos,love,fav,hist,fake,liar,real,mem}){
  if(score===1&&chance(.3))score=0;
  if(love<=1&&score<0&&topic?.id!=='provoke'&&chance(.6)){action='ghost';replies=['수고하세요']}
  else if(!fav&&mem.n>=4&&love<=2&&chance(.04)){action='ghost';replies=['수고하세요']}
+ if(isOld(p)&&action==='none'){
+  const key=/노래|음악|가수/.test(last)?'music_q':topic?.id;
+  if(OLD[key]&&!(topic?.id==='provoke')){replies=[fill(pickS(pick(OLD[key],p)),p),...(ask?[ask]:[])];if(key==='music_q')replies=replies.slice(0,1)}
+  replies=replies.map(soft)}
  const res=out(replies.slice(0,2).map(s=>deco(s,p,love)),score,action);
  if(fav&&!photos&&chance(.25))res.photo=topic&&{food:'food',cafe:'cafe',pet:'cat',gym:'gym',book:'book',travel:'sea',sleep:'night'}[topic.id]||R(Object.keys(SCENE));
  // 외국인 상대: 한국어를 할 줄 아는 설정. 가끔 모국어를 한마디 섞음
@@ -1760,7 +1817,7 @@ function reply({p,texts,photos,love,fav,hist,fake,liar,real,mem}){
 const norm=t=>String(t).replace(/[^가-힣a-zA-Zぁ-んァ-ン一-龥à-ÿऀ-ॿ]/g,'').replace(/[ㅋㅎㅇ]/g,'');
 function chat(a){const{p,hist,mem}=a;mem.said=mem.said||[];
  const said=new Set(mem.said);for(const h of hist||[])if(h.who===p.n&&h.text)h.text.split(' / ').forEach(t=>said.add(norm(t)));
- const fresh=t=>{const k=norm(t);return ![...said].some(x=>x===k||x.length>7&&k.length>7&&(x.includes(k)||k.includes(x)))};
+ const fresh=t=>{if(isOld(p)&&YOUNG.test(t))return false;const k=norm(t);return ![...said].some(x=>x===k||x.length>7&&k.length>7&&(x.includes(k)||k.includes(x)))};
  let res,keep,state;
  for(let n=0;n<25;n++){const m={...mem,said:undefined};res=reply({...a,mem:m});state=m;
   if(res.action!=='none'||String(res.replies[0]).startsWith('[게임'))break;
@@ -1953,7 +2010,7 @@ function chat(p,fav){
  status(true);
  const hearts=()=>$('#love').textContent='호감도 '+'♥'.repeat(love)+'♡'.repeat(7-love)+' · '+(fav?'언제든 연락 가능':'남은 메시지 '+left);
  const ready=Promise.resolve();sample=true;const mem=fav&&fav.mem||{};
- if(fav){for(const h of fav.hist){h.img||h.photo?sayPhoto(h,h.who==='상대'):say(h.text,h.who==='상대');hist.push(h)}}else if(!p.quiet){const op=loc(p,0)||[v.open,...[['안녕하세요! 프로필 보고 궁금했어요','매칭 신기하다 ㅎㅎ','반가워요 오늘 뭐 했어요?','좋아요 눌러줘서 고마워요 ☺️'],['헐 매칭됐다!!','안녕!! 뭐 하고 있었어?','오 반가워 ㅋㅋㅋ','우리 말 편하게 할래?'],['ㅎㅇㅎㅇ','오','반가움','뭐 하다 옴'],['우리 매칭.. 우연일까요? ✨','방금 창밖 보다가 왔어요..','꿈에서 본 것 같은 프로필이에요..','안녕하세요.. 🌙']][p.t]].sort(()=>Math.random()-.5)[0];say(op);hist.push({who:p.n,text:op})}else{const w=document.createElement('p');w.textContent='🤐 아직 아무 말이 없어요. 먼저 말을 걸어보세요.';w.id='wait';$('#log').append(w)}hearts();
+ if(fav){for(const h of fav.hist){h.img||h.photo?sayPhoto(h,h.who==='상대'):say(h.text,h.who==='상대');hist.push(h)}}else if(!p.quiet){const op=p.a>=45?['안녕하세요 반갑습니다','좋은 인연이 되면 좋겠네요','프로필 잘 봤어요 인사드려요','안녕하세요 오늘 하루 어떠셨어요?'][Math.random()*4|0]:loc(p,0)||[v.open,...[['안녕하세요! 프로필 보고 궁금했어요','매칭 신기하다 ㅎㅎ','반가워요 오늘 뭐 했어요?','좋아요 눌러줘서 고마워요 ☺️'],['헐 매칭됐다!!','안녕!! 뭐 하고 있었어?','오 반가워 ㅋㅋㅋ','우리 말 편하게 할래?'],['ㅎㅇㅎㅇ','오','반가움','뭐 하다 옴'],['우리 매칭.. 우연일까요? ✨','방금 창밖 보다가 왔어요..','꿈에서 본 것 같은 프로필이에요..','안녕하세요.. 🌙']][p.t]].sort(()=>Math.random()-.5)[0];say(op);hist.push({who:p.n,text:op})}else{const w=document.createElement('p');w.textContent='🤐 아직 아무 말이 없어요. 먼저 말을 걸어보세요.';w.id='wait';$('#log').append(w)}hearts();
  const note=t=>{const d=document.createElement('p');d.textContent=t;d.style.cssText='text-align:right;opacity:.7;font-size:.8rem;margin:0';logEl.append(d)};
  let queue=[],pending=0,done=false;
  function send(){
