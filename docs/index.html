@@ -209,7 +209,7 @@ function toast(k,text){document.querySelector('.toast')?.remove();const t=docume
 function ping(k){const f=favs[k],p=P[k],cling=p.ty==='집착형';if(!f||!p||(openK===+k&&app.querySelector('#log'))||(f.unread||0)>=(cling?20:5))return;
  const pool=LANG[p.nat]?(cling?[11,12,13,14]:[8,9,10]).map(n=>loc(p,n)):cling?CLING:PING[p.t],n=cling?2+(Math.random()*3|0):1;let text='';
  for(let j=0;j<n;j++){text=pool[Math.random()*pool.length|0];f.hist.push({who:p.n,text})}
- let got=n;if(Math.random()<.3){const keys=Object.keys(SCENE);f.hist.push({who:p.n,photo:keys[Math.random()*keys.length|0]});got++;text+=' 📷'}
+ f.hist=f.hist.filter((h,i,a)=>h.who!==p.n||!h.text||a.findIndex(x=>x.who===p.n&&x.text===h.text)===i);let got=n;if(Math.random()<.3){const keys=Object.keys(SCENE);f.hist.push({who:p.n,photo:keys[Math.random()*keys.length|0]});got++;text+=' 📷'}
  f.hist=trim(f.hist);f.unread=(f.unread||0)+got;saveFavs();toast(k,text)}
 setInterval(()=>Object.keys(favs).forEach(k=>{if(P[k]&&Math.random()<(P[k].ty==='집착형'?.25:.08))ping(k)}),15000);
 function delButton(k,label){const b=document.createElement('button');b.className='del';b.textContent=label;let armed=0;
@@ -282,7 +282,7 @@ const V=[
 {open:'오 매칭!! 밥 먹었어요??',ghost:.12,style:'활발한 말투. 느낌표와 ㅋㅋㅋ, 🍝🔥 이모지를 자주 쓰고 금방 편한 말투를 섞는다.'},
 {open:'ㅎㅇ',ghost:.25,style:'짧고 무심한 말투. ㅇㅇ, ㄱㄱ, ㅇㅈ, 넵 같은 줄임말을 쓰고 이모지는 거의 안 쓴다. 관심이 생기면 말이 길어진다.'},
 {open:'오늘 별 잘 보여요.. ✨',ghost:.18,style:'감성적이고 조금 엉뚱한 말투. 말줄임표와 ✨🌙를 쓴다.'}];
-function suggest(){const bar=app.querySelector('#bar'),log=app.querySelector('#log'),box=document.createElement('div');box.id='sug';bar.before(box);const pool=['뭐해?','밥 먹었어?','취미가 뭐야?','오늘 뭐 했어?','주말에 뭐 할 거야?','영화 좋아해?','여행 좋아해?','음악 좋아해?','운동 좋아해?','고양이 좋아해?','카페 좋아해?','MBTI 뭐야?','직업이 뭐야?','이상형이 뭐야?','너 진짜 예쁘다','너 진짜 멋있다','오늘 너무 힘들었어','주말에 만날래?','ㅋㅋㅋㅋ','날씨 좋다','맛집 알아?','게임 좋아해?','이제 자야겠다'];const used=new Set();const fill=()=>{if(!box.isConnected)return;box.textContent='';let c=pool.filter(x=>!used.has(x));if(c.length<3){used.clear();c=pool}c.sort(()=>Math.random()-.5).slice(0,3).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='font-size:.85rem;padding:8px 12px;margin:3px';b.onclick=()=>{const i=app.querySelector('#in'),go=app.querySelector('#send');if(!i||!go)return;used.add(t);const keep=i.value;i.value=t;go.click();i.value=keep;fill()};box.append(b)})};fill();new MutationObserver(()=>{if(!app.querySelector('#send')){box.remove();return}if(!log.lastElementChild?.classList.contains('me'))fill()}).observe(log,{childList:true})}
+function suggest(){const bar=app.querySelector('#bar'),log=app.querySelector('#log'),box=document.createElement('div');box.id='sug';bar.before(box);const pool=['뭐해?','밥 먹었어?','취미가 뭐야?','오늘 뭐 했어?','주말에 뭐 할 거야?','영화 좋아해?','여행 좋아해?','음악 좋아해?','운동 좋아해?','고양이 좋아해?','카페 좋아해?','MBTI 뭐야?','직업이 뭐야?','이상형이 뭐야?','너 진짜 예쁘다','너 진짜 멋있다','오늘 너무 힘들었어','주말에 만날래?','ㅋㅋㅋㅋ','날씨 좋다','맛집 알아?','게임 좋아해?','이제 자야겠다','아재개그 해줘','가위바위보 하자','바위','부먹이야 찍먹이야?','민초 좋아해?','밸런스 게임 하자','심심해','배고프다','우리 말 놓자','연말에 뭐 해?','로또 되면 뭐 할 거야?','애교 해봐','나 어때?','노래 추천해줘','나 감기 걸렸어','나 내일 면접이야'];const used=new Set();const fill=()=>{if(!box.isConnected)return;box.textContent='';let c=pool.filter(x=>!used.has(x));if(c.length<3){used.clear();c=pool}c.sort(()=>Math.random()-.5).slice(0,3).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='font-size:.85rem;padding:8px 12px;margin:3px';b.onclick=()=>{const i=app.querySelector('#in'),go=app.querySelector('#send');if(!i||!go)return;used.add(t);const keep=i.value;i.value=t;go.click();i.value=keep;fill()};box.append(b)})};fill();new MutationObserver(()=>{if(!app.querySelector('#send')){box.remove();return}if(!log.lastElementChild?.classList.contains('me'))fill()}).observe(log,{childList:true})}
 // ===== 무료 답변 엔진 (AI 없음, 모든 처리는 브라우저 안에서) =====
 const BRAIN=(()=>{
 const R=a=>a[Math.random()*a.length|0],chance=x=>Math.random()<x;
@@ -614,6 +614,165 @@ add('height',/키\s?(가\s?)?(몇|얼마|커|크)/,0,`
 키는 만나서 확인해요 ㅎㅎ|키는 만나서 확인해 ㅎㅎ
 평균 정도예요|평균 정도야`,`
 키 중요하게 봐요?|키 중요하게 봐?`);
+// ---- 추가 상황 ----
+add('banmal',/말\s?(놓|편하게)|반말\s?(해|하자|할래)|편하게 (해|말)/,1,`
+좋아 그럼 이제 말 놓는다|좋아 이제 말 편하게 할게
+오 먼저 말해줘서 편하다 반말 간다|오 좋아 진작 말하지`);
+add('jondae',/존댓말|반말 (하지|그만)/,0,`
+알겠어요 다시 존댓말 할게요|알겠어요 다시 존댓말 할게요`);
+add('nickname',/별명|뭐라고 부르|애칭|자기야|여보/,1,`
+별명은 만나보고 지어줘요|별명은 만나보고 지어줘
+벌써 애칭이에요? 진도 빠르다|벌써 애칭이야? 진도 빠르다
+{n}{이라고 해요} 편하게 불러요|그냥 {n}{이라고 해요}
+자기라고요? 심장 잠깐만요|자기라고? 심장 잠깐만`,`
+저는 뭐라고 부를까요?|난 너 뭐라고 불러?`);
+add('confess',/사귀자|사귈래|나랑 사귀|고백|결혼하자|결혼할래/,2,`
+@confess`);
+add('miss',/왜 (답|연락|이제)|답장 (왜|안|늦)|읽씹|씹었|늦게 (답|와)/,0,`
+미안해요 폰을 엎어놨었어요|미안 폰 엎어놨었어
+일부러 그런 거 아니에요|일부러 그런 거 아니야
+답 고민하다 시간이 갔어요|뭐라 할지 고민하다 늦었어
+기다렸어요? 그건 좀 좋은데|기다렸어? 그건 좀 좋은데`,`
+삐진 거 아니죠?|삐진 거 아니지?`);
+add('jealous',/다른 (사람|남자|여자|애)|딴 (사람|남자|여자|애)|바람|몇 명이랑/,0,`
+지금은 그쪽이랑 얘기하는 게 제일 재밌어요|지금은 너랑 얘기하는 게 제일 재밌어
+질투해요? 귀엽네|질투해? 귀엽네
+그런 건 천천히 증명할게요|그건 천천히 보여줄게`);
+add('breakup',/그만 (하자|연락)|연락하지 마|잘 지내|끝내자|헤어지/,-1,`
+갑자기요? 제가 뭐 서운하게 했어요?|갑자기? 내가 뭐 서운하게 했어?
+아쉽지만 그쪽 마음 존중할게요|아쉽지만 네 마음 존중할게`);
+add('tease',/바보|멍청|못난이|꼬맹이|노잼|재미없|답답|이상해|이상한/,0,`
+헐 방금 상처받았어요 1초 동안|헐 방금 1초 상처받음
+바보한테 좋아요 누른 사람 누구더라|바보한테 좋아요 누른 사람 누구더라
+노잼이면 재밌게 만들어줘요|노잼이면 네가 살려봐
+이상한 거 인정해요 매력이에요|이상한 거 인정 그게 매력임
+칭찬으로 들을게요|칭찬으로 들을게`);
+add('dadjoke',/아재\s?개그|개그|농담|드립|웃겨\s?(줘|봐)|재밌는 (얘기|말)/,1,`
+세상에서 가장 뜨거운 바다는 열바다 ㅋㅋ|제일 뜨거운 바다는? 열바다 ㅋㅋ
+왕이 넘어지면 킹콩이래요 죄송해요|왕이 넘어지면? 킹콩 ㅋㅋ 미안
+소금의 유통기한은 천일염이라 천 일이래요|소금 유통기한은? 천일 천일염이라 ㅋㅋ
+바나나가 웃으면 바나나킥|바나나가 웃으면? 바나나킥
+자가용의 반대말은 커용|자가용 반대말은? 커용 ㅋㅋ
+딸기가 직장을 잃으면 딸기시럽|딸기가 회사 잘리면? 딸기시럽
+반성문을 영어로 하면 글로벌|반성문을 영어로? 글로벌 ㅋㅋ`,`
+웃었죠? 방금 웃었다|웃었지? 방금 웃었다
+그쪽도 하나 해봐요|너도 하나 해봐`,`
+ㅋㅋㅋ 아 그건 좀 센데|ㅋㅋㅋ 아 그건 좀 센데
+웃으면 안 되는데 웃었어요|웃으면 안 되는데 터짐`);
+add('punchline',/(은|는|을|면)\s?[?？]\s*ㅋ|맞춰\s?봐|퀴즈|수수께끼|넌센스/,1,`
+음.. 모르겠어요 정답 뭔데요|음.. 모르겠다 정답 뭔데
+잠깐만 머리 굴리는 중 힌트 줘요|잠만 머리 굴리는 중 힌트 줘
+이거 맞히면 뭐 줄 거예요?|맞히면 뭐 줄 건데?
+항복할게요 알려줘요|항복 알려줘`);
+add('rps',/^\s*(가위|바위|보)\s*[!~]*$|가위\s?바위\s?보/,1,`
+@rps`);
+add('coin',/동전|사다리|제비뽑기|골라\s?줘|뭐가 나아|둘 중/,1,`
+제 선택은 첫 번째요 직감이에요|난 첫 번째 직감임
+두 번째 갑시다 왠지 끌려요|두 번째 가자 왠지 끌려
+동전 던졌는데 앞면 나왔어요 첫 번째|동전 던짐 앞면 첫 번째`);
+add('tangsu',/부먹|찍먹|탕수육/,1,`
+저는 찍먹이요 바삭함은 지켜야죠|난 찍먹 바삭함은 지켜야지
+부먹도 나름 매력 있는데 찍먹 갈게요|부먹도 괜찮은데 난 찍먹`,`
+설마 부먹이에요?|설마 부먹이야?`);
+add('mint',/민초|민트\s?초코/,1,`
+저 민초 좋아해요 치약 아니에요|나 민초파 치약 아니야
+민초는 좀.. 그래도 그쪽이 사면 먹어요|민초는 좀.. 네가 사면 먹을게`,`
+민초파예요?|너 민초파야?`);
+add('versus',/짜장|짬뽕|파인애플|산 vs|바다 vs|여름 vs|겨울 vs|밸런스\s?게임/i,1,`
+밸런스 게임 좋아요 먼저 내봐요|밸런스 게임 좋지 먼저 내봐
+저는 고민되면 둘 다 시켜요|난 고민되면 둘 다 시킴
+이건 진지하게 고민해야 돼요|이건 진지하게 고민해야 됨`,`
+평생 여름 vs 평생 겨울?|평생 여름 vs 평생 겨울?
+연락 잘 안 되는 다정한 사람 vs 칼답하는 무뚝뚝한 사람?|다정한데 연락 안 되는 사람 vs 칼답 무뚝뚝이?`);
+add('bored',/심심|할 거 없|놀아\s?줘/,1,`
+저랑 놀아요 가위바위보 할래요?|나랑 놀자 가위바위보 할래?
+저도 심심했는데 잘 왔어요|나도 심심했는데 잘 왔어
+그럼 밸런스 게임 합시다|그럼 밸런스 게임 하자`,`
+아재개그 하나 들어볼래요?|아재개그 하나 들어볼래?`);
+add('hungry',/배고|출출|야식/,1,`
+야식 얘기 꺼내면 책임져야 돼요|야식 얘기 꺼냈으면 책임져
+지금 먹으면 0칼로리예요 마음만|지금 먹으면 0칼로리 마음만은
+저도 냉장고 열었다 닫았어요|나도 방금 냉장고 열었다 닫음`,`
+뭐 땡겨요?|뭐 땡겨?`);
+add('sick',/감기|열 나|열나|두통|머리 아|배탈|병원|몸살/,1,`
+헐 아프면 안 되는데|헐 아프면 안 되는데
+따뜻한 물 마시고 누워요|따뜻한 물 마시고 누워
+심해지면 꼭 병원 가요|심해지면 꼭 병원 가
+옆에 있었으면 죽 사다 줬을 텐데|가까우면 죽 사다 줬을 텐데`);
+add('cheer',/응원|화이팅|파이팅|면접|시험 (봐|있|본)|발표|잘할 수/,1,`
+무조건 잘할 거예요|무조건 잘할 거야
+긴장되면 저 생각해요 웃기니까|긴장되면 내 생각 해 웃기니까
+끝나면 맛있는 거 먹어요 우리|끝나면 맛있는 거 먹자`,`
+언제예요?|언제야?`,`
+벌써부터 응원 중이에요|벌써부터 응원 중`);
+add('proud',/잘했|칭찬|해냈|자랑|뿌듯/,1,`
+완전 잘했어요 👏|완전 잘했어 👏
+이건 인정해야 돼요 대단해요|이건 인정 대단하다
+머리 쓰다듬어 주고 싶네|머리 쓰다듬어 주고 싶네`);
+add('rec',/추천/,1,`
+노래면 잔잔한 거 메뉴면 국밥이요|노래면 잔잔한 거 메뉴면 국밥
+영화면 해피엔딩으로 추천할게요 마음 편한 게 최고|영화는 해피엔딩 추천 마음 편한 게 최고
+제 추천은 {like}{이에요} 한번 해봐요|난 {like} 추천 한번 해봐`,`
+어떤 거 추천받고 싶어요?|뭐 추천해줄까?`);
+add('ghost_story',/귀신|무서운|공포|소름/,0,`
+저 무서운 거 못 봐요 같이 보면 가릴 거예요|나 무서운 거 못 봐 같이 보면 눈 가릴 거임
+가위눌린 적 있어요? 저는 생각만 해도 싫어요|가위눌려 봤어? 난 생각만 해도 싫어
+지금 불 끄지 마요 그런 얘기 하고|그런 얘기 하고 불 끄지 마`);
+add('tf',/우울해서 (빵|.+샀)|t야|너 t|f야|공감/i,1,`
+무슨 빵 샀어요? 아니 왜 우울했어요?|무슨 빵? 아니 왜 우울했는데?
+F 모드 켰어요 무슨 일이에요|F 모드 켰다 뭔 일이야
+해결책 말고 편들어 줄게요|해결책 말고 편들어 줄게`);
+add('season',/크리스마스|연말|새해|첫눈|송년|올해/,1,`
+연말이라 괜히 설레고 그래요|연말이라 괜히 설렘
+올해 진짜 빨리 갔어요|올해 진짜 순삭
+새해엔 좋은 사람 만나는 게 목표였는데|새해 목표가 좋은 사람 만나기였는데
+거리에 불빛 켜지면 괜히 걷고 싶어요|거리 불빛 켜지면 괜히 걷고 싶어`,`
+새해 목표 있어요?|새해 목표 있어?
+연말에 약속 있어요?|연말에 약속 있어?`);
+add('money_dream',/로또|부자|당첨되면|돈 많/,1,`
+로또 되면 일단 하루 종일 잘 거예요|로또 되면 일단 종일 잔다
+당첨되면 연락 끊지 마요|당첨되면 연락 끊지 마
+저는 여행부터 갈래요|난 여행부터 감`,`
+당첨되면 뭐 할 거예요?|당첨되면 뭐 할 건데?`);
+add('dream',/꿈(을|에서|꿨)|악몽/,1,`
+무슨 꿈이었는데요?|무슨 꿈인데?
+저 나왔어요? 나왔으면 출연료 줘요|나 나왔어? 출연료 내놔
+저는 꿈에서 자꾸 지각해요|난 꿈에서 자꾸 지각함`);
+add('aegyo',/애교|귀여운 척|윙크/,1,`
+에이 그런 거 못 해요.. 뿌잉|그런 거 못 해.. 뿌잉
+유료 서비스예요 밥 사면 해줄게요|유료임 밥 사면 해줌
+한 번만 할게요 캡처 금지 😉|딱 한 번만 캡처 금지 😉`);
+add('gift',/선물|꽃|초콜릿|기프티콘/,1,`
+마음만 받아도 좋은데 꽃은 받을게요|마음만 받아도 좋은데 꽃은 받을게
+선물 고르는 거 좋아해요|나 선물 고르는 거 좋아함
+작은 편지가 제일 감동이에요|손편지가 제일 감동이야`);
+add('lie',/거짓말|뻥|구라|농담이야|장난이야/,0,`
+아 뭐야 속을 뻔했어요|아 뭐야 속을 뻔
+장난꾸러기네요 기억해 둘게요|너 장난꾸러기네 기억해 둠
+진짜인 줄 알고 진지해졌잖아요|진짜인 줄 알고 진지해졌잖아`);
+add('cute_q',/나 (어때|괜찮아|마음에 들)|내 (첫인상|프로필 어때)/,1,`
+지금까지는 합격이에요|지금까진 합격
+말 걸기 편한 사람 같아요|말 걸기 편한 사람 같아
+조금 더 알아야겠지만 느낌 좋아요|더 알아야겠지만 느낌 좋아`);
+// 못 알아들었을 때 쓸 말 더 늘리기
+const HUH=L(`음? 무슨 말인지 잘 모르겠어요 ㅋㅋ|음? 뭔 말인지 모르겠어 ㅋㅋ
+갑자기요? ㅋㅋ 조금만 쉽게 말해줘요|갑자기? ㅋㅋ 쉽게 말해줘
+제가 잘 못 알아들었나 봐요|내가 잘 못 알아들었나 봐
+어.. 그건 뭐라고 답해야 할지 모르겠어요|어.. 그건 뭐라 해야 할지 모르겠다
+오 그 얘기는 만나서 자세히 들려줘요|그 얘긴 만나서 자세히 해줘
+제 뇌가 잠깐 로딩 중이에요|내 뇌 로딩 중
+그건 제가 잘 모르는 분야예요|그건 내가 잘 모르는 분야다
+방금 건 좀 어려웠어요 다시요|방금 건 어려웠다 다시
+오 뭔가 깊은 얘기 같은데|뭔가 깊은 얘기 같은데
+설명 한 줄만 더 해줄래요?|설명 한 줄만 더 해줘
+ㅎㅎ 그쪽 머릿속이 궁금해지네요|ㅎㅎ 네 머릿속이 궁금하다`);
+const LAUGH=L(`ㅋㅋㅋ 아 뭐예요|ㅋㅋㅋ 아 뭐야
+아 웃겨 ㅋㅋ|아 웃겨 ㅋㅋ
+ㅋㅋㅋㅋ 인정할게요|ㅋㅋㅋㅋ 인정
+개그 욕심 있네요 ㅋㅋ|개그 욕심 있네 ㅋㅋ
+방금 혼자 웃었어요 ㅋㅋ|방금 혼자 웃음 ㅋㅋ
+ㅋㅋ 그런 드립 좋아요|ㅋㅋ 그런 드립 좋아
+아 진짜 ㅋㅋㅋ 졌다|아 ㅋㅋㅋ 졌다`);
 // 성격별
 const TY={
 '안정형':{r:L(`차분하게 얘기하니까 좋아요|차분하게 얘기하니까 좋다
@@ -774,17 +933,20 @@ const casual=(p,love)=>p.t===2||(p.t===1&&love>=3)||love>=6;
 const used=new Map();
 function pick(list,p){let u=used.get(p.k);if(!u)used.set(p.k,u=new Set());let c=list.filter(x=>!u.has(x));if(!c.length){list.forEach(x=>u.delete(x));c=list}const x=R(c);u.add(x);return x}
 const special={
+ confess:(p,w,love)=>love>=6?'저도 좋아요 우리 잘해봐요 💗|나도 좋아 우리 잘해보자 💗':love>=3?'마음은 고마운데 조금만 더 알아가요|마음은 고마운데 좀만 더 알아가자':'우리 아직 만난 지 얼마 안 됐잖아요 ㅎㅎ|우리 아직 얘기 시작한 지 얼마 안 됐잖아 ㅎㅎ',
+ rps:(p,w,love,text)=>{const h=['가위','바위','보'],mine=R(h),you=h.find(x=>text.trim().startsWith(x));if(!you||/가위\s?바위/.test(text))return '좋아요 가위 바위 보 중에 하나 쳐요|좋아 가위 바위 보 중에 하나 쳐';const d=(h.indexOf(you)-h.indexOf(mine)+3)%3,res=d===0?'비겼다 한 판 더':d===1?'제가 졌네요 소원 하나 말해요':'제가 이겼다 ㅎㅎ 소원 들어줘요';const res2=d===0?'비겼다 한 판 더':d===1?'내가 졌네 소원 말해':'내가 이김 ㅎㅎ 소원 들어줘';return `${mine}! ${res}|${mine}! ${res2}`},
  smk:p=>p.smk==='no'?'저는 안 펴요 담배 냄새는 좀 힘들어요|난 안 펴 담배 냄새 좀 힘들어':p.smk==='yes'?'저 펴요 같이 태우는 사람 좋던데|나 펴 같이 태우는 사람 좋더라':'저는 안 펴는데 상대가 펴도 괜찮아요|난 안 펴는데 펴도 상관없어',
  ideal:(p,w)=>`저는 ${w.map(n=>WANT[n][1]).join(', ')} 좋아해요 그리고 ${p.hob} 좋아하면 더 좋고|난 ${w.map(n=>WANT[n][1]).join(', ')} 좋아함 ${p.hob}까지 좋아하면 최고`,
  meet:(p,w,love)=>love>=5?'좋아요 저도 만나보고 싶었어요|좋아 나도 보고 싶었어':love>=3?'음 조금만 더 얘기하고 정해요 근데 싫진 않아요|좀 더 얘기하고 정하자 싫진 않아':'아직은 조금 빠른 것 같아요|아직은 좀 빠른 듯'};
 function match(text){const hits=Object.values(T).filter(x=>x.re.test(text));
- const order=['bot','ideal','past','plan','hobbyq','height','job','who','age','where','mbti','contact','smoke','meet','flirt','looks','sad','happy'];
+ const order=['bot','rps','banmal','jondae','confess','breakup','miss','jealous','dadjoke','tf','punchline','tangsu','mint','cute_q','ideal','season','past','plan','hobbyq','height','job','who','age','where','mbti','contact','smoke','meet','flirt','looks','sad','happy'];
  hits.sort((a,b)=>((order.indexOf(a.id)+1)||99)-((order.indexOf(b.id)+1)||99));return hits}
 const kwOf=t=>{const w=t.replace(/[^가-힣a-zA-Z0-9 ]/g,' ').split(/\s+/).filter(x=>x.length>1&&!/^(그냥|나는|저는|약간|진짜|완전|그거|이거|요즘|오늘|좀|너는|근데)$/.test(x))[0];
  if(!w)return null;const k=w.replace(/(이에요|예요|이야|해요|했어|해|요|은|는|이|가|을|를|야)$/,'');return k.length>1&&k.length<8&&!/(했|었|았|겠|같|싶|있|없)$/.test(k)?k:null};
-function chat({p,texts,photos,love,fav,hist,fake,liar,real,mem}){
+function reply({p,texts,photos,love,fav,hist,fake,liar,real,mem}){
  const all=texts.join(' ').trim(),last=texts[texts.length-1]||'';
- const cz=casual(p,love),lang=LANG[p.nat]?.[0],pickS=x=>x[cz?1:0]??x[0];
+ if(T.banmal.re.test(texts.join(' ')))mem.banmal=1;if(T.jondae.re.test(texts.join(' ')))mem.banmal=0;
+ const cz=mem.banmal===1||mem.banmal!==0&&casual(p,love),lang=LANG[p.nat]?.[0],pickS=x=>x[cz?1:0]??x[0];
  const out=(replies,score=0,action='none',extra={})=>({replies,score,action,photo:'',ko:[],...extra});
  const say=(pair,score,action)=>{const s=pair.split('|');return out([s[cz?1:0]],score,action)};
  // 안전 처리 (캐릭터 연기보다 우선)
@@ -807,14 +969,19 @@ function chat({p,texts,photos,love,fav,hist,fake,liar,real,mem}){
 저장해도 돼요? ㅎㅎ|저장해도 돼? ㅎㅎ
 저도 하나 보내야 할 것 같은데|나도 하나 보내야 할 듯`),p));replies[0]=pickS(replies[0]);score=1}
  else if(same){replies.push(pickS(R(L(`그 말 아까도 했어요 ㅋㅋ|그거 아까도 말했잖아 ㅋㅋ
-복붙이에요?|복붙이야?`))));score=-1}
+복붙이에요?|복붙이야?
+방금 대답한 것 같은데요 ㅎㅎ|방금 대답한 거 같은데 ㅎㅎ
+또요? 제 대답이 마음에 안 들었구나|또? 내 대답이 별로였구나
+같은 말 두 번 하면 소원 하나 들어줘야 돼요|같은 말 두 번 했으니까 소원 하나
+기억력 테스트예요? 아까 답했어요|기억력 테스트야? 아까 답했어
+ㅋㅋ 다른 얘기 해봐요|ㅋㅋ 다른 얘기 해봐`))));score=-1}
  else if(/^(응|웅|네|넹|아니|ㅇㅇ|ㄴㄴ)\s+\S/.test(last)&&!/[?？]/.test(last)){replies.push(pickS(pick(L(`아 그랬구나|아 그랬구나
 오 그렇군요|오 그렇구나
 ㅎㅎ 알겠어요|ㅎㅎ 알겠어`),p)));mem.asked=null}
  else if(hits.length){const h=hits[0];topic=h;
   const mine=h.id===MINE[likeOf(p)]||h.id===MINE[p.hob];
   let pool=mine&&h.m.length&&chance(.75)?h.m:h.r,line=pick(pool,p);
-  if(line[0].startsWith('@'))line=special[line[0].slice(1)](p,p.want,love).split('|');
+  if(line[0].startsWith('@'))line=special[line[0].slice(1)](p,p.want,love,last).split('|');
   if(/좋아(해|하|함)/.test(last)&&/[?？]|좋아하(세요|니|냐)/.test(last)&&!/^(나|저|난|전)(는|도)?\s/.test(last)&&(HOBID.includes(h.id)||['food','cafe','drink','pet'].includes(h.id)))line=R(mine?L(`네 완전 좋아해요|응 완전 좋아해
 당연하죠 제 최애예요|당연하지 내 최애야`):L(`좋아하는 편이에요|좋아하는 편이야
 네 가끔 즐겨요|응 가끔 즐겨
@@ -827,15 +994,13 @@ function chat({p,texts,photos,love,fav,hist,fake,liar,real,mem}){
 잘 모르겠어요 ㅎㅎ 그쪽은 어때요?|잘 모르겠어 ㅎㅎ 너는 어때?
 어려운 질문이네요 먼저 말해줘요|어려운 질문이네 먼저 말해줘`),p)))}
  else{const asked=mem.asked;mem.asked=null;
-  if(asked&&last.length<=14){replies.push(pickS(pick(L(`아 그렇구나|아 그렇구나
+  if(asked&&last.length<=14&&/[가-힣]{2}/.test(last)){replies.push(pickS(pick(L(`아 그렇구나|아 그렇구나
 ㅎㅎ 알려줘서 고마워요|ㅎㅎ 알려줘서 고마워
 오 기억해둘게요|오 기억해둘게`),p)));score=1}
+  else if(/ㅋㅋ|ㅎㅎ/.test(last)){replies.push(pickS(pick(LAUGH,p)));score=1}
   else{ // 못 알아들은 말: 아는 척하지 않기
-   replies.push(pickS(pick(L(`음? 무슨 말인지 잘 모르겠어요 ㅋㅋ|음? 뭔 말인지 모르겠어 ㅋㅋ
-갑자기요? ㅋㅋ 조금만 쉽게 말해줘요|갑자기? ㅋㅋ 쉽게 말해줘
-제가 잘 못 알아들었나 봐요|내가 잘 못 알아들었나 봐
-어.. 그건 뭐라고 답해야 할지 모르겠어요|어.. 그건 뭐라 해야 할지 모르겠다`),p)));
-   if(chance(p.ty==='회피형'?.2:.7)){ask=pickS(pick(FB.new,p));mem.asked='new'}}}
+   replies.push(pickS(pick(HUH,p)));
+   if(chance(p.ty==='회피형'?.2:.6)){ask=pickS(pick(FB.new,p));mem.asked='new'}}}
  // 성격 / 이야기 요소
  const ty=TY[p.ty];
  if(replies.length<2&&!ask&&!topic&&!/[?？]/.test(last)&&chance(.12))replies.push(pickS(pick(ty.r,p)));
@@ -856,6 +1021,22 @@ function chat({p,texts,photos,love,fav,hist,fake,liar,real,mem}){
   const pool=FOR[lang][id]||FOR[lang].etc,[x,ko]=pick(pool,p);res.replies=[x];res.ko=[ko];
   if(ask&&id!=='ask'&&chance(.4)){const[a,b]=pick(FOR[lang].ask,p);res.replies.push(a);res.ko.push(b)}}
  else if(lang&&action==='ghost'){res.replies=[FOR[lang].night[0][0]];res.ko=[FOR[lang].night[0][1]]}
+ return res}
+const norm=t=>String(t).replace(/[^가-힣a-zA-Zぁ-んァ-ン一-龥à-ÿऀ-ॿ]/g,'').replace(/[ㅋㅎㅇ]/g,'');
+function chat(a){const{p,hist,mem}=a;mem.said=mem.said||[];
+ const said=new Set(mem.said);for(const h of hist||[])if(h.who===p.n&&h.text)h.text.split(' / ').forEach(t=>said.add(norm(t)));
+ const fresh=t=>{const k=norm(t);return ![...said].some(x=>x===k||x.length>7&&k.length>7&&(x.includes(k)||k.includes(x)))};
+ let res,keep,state;
+ for(let n=0;n<25;n++){const m={...mem,said:undefined};res=reply({...a,mem:m});state=m;
+  if(res.action!=='none'||String(res.replies[0]).startsWith('[게임'))break;
+  keep=res.replies.map((t,i)=>[t,res.ko[i]]).filter(([t])=>fresh(t));
+  if(keep.length===res.replies.length)break}
+ if(res.action==='none'&&!String(res.replies[0]).startsWith('[게임')){
+  let pairs=res.replies.map((t,i)=>[t,res.ko[i]]).filter(([t])=>fresh(t));
+  if(!pairs.length){const lang=LANG[p.nat]?.[0],pool=lang?Object.values(FOR[lang]).flat():[...HUH,...LAUGH,...FB.r,...FB.new].map(x=>[x[casual(p,a.love)?1:0]??x[0]]);
+   const c=pool.filter(x=>fresh(x[0]));if(c.length)pairs=[R(c)];else pairs=[[R(['👀','ㅎㅎ','🙂','🤔','😆','👍','✨','☺️'])]]}
+  res.replies=pairs.map(x=>x[0]);res.ko=pairs.map(x=>x[1]).filter(Boolean)}
+ Object.assign(mem,state,{said:mem.said});res.replies.forEach(t=>{const k=norm(t);if(k&&!mem.said.includes(k))mem.said.push(k)});if(mem.said.length>200)mem.said.splice(0,mem.said.length-200);
  return res}
 function call({p,text,love,talk}){const lang=LANG[p.nat]?.[0];
  if(CRISIS.test(text))return{text:'게임을 잠깐 멈출게요. 자살예방상담전화 109에서 24시간 도움을 받을 수 있어요. 급하면 119에 연락해 주세요.'};
