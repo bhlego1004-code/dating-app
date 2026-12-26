@@ -122,7 +122,7 @@ const TY={'안정형':['🌿','연락이 꾸준하고 솔직해요',.05,'안정�
 '4차원':['🛸','대화가 어디로 튈지 몰라요',.2,'엉뚱한 상상과 뜬금없는 질문을 한다.']};
 const MBTI=['ENFP','ISTJ','INFJ','ESTP','ISFP','ENTJ','INTP','ESFJ','ISTP','INFP','ENTP'];
 P.forEach((p,k)=>{p.ty=k<4?['안정형','직진형','회피형','4차원'][k]:Object.keys(TY)[(k*3)%7];p.mbti=MBTI[(k*5)%11];p.quiet=(k*7)%10<3;p.spd=p.ty==='집착형'?0:p.ty==='회피형'?2:k%3});
-const SPD=[['⚡ 칼답',1,3],['🐢 느린 답',8,15],['🐌 많이 느린 답',25,40]];
+const SPD=[['⚡ 칼답',1,2],['🐢 느린 답',2,5],['🐌 많이 느린 답',5,9]];
 const WANT=[['body','몸이 좋은 사람',()=>me.body==='운동한 몸'],['body','마른 사람',()=>me.body==='마른 편'],['body','보통 체형인 사람',()=>me.body==='보통'],
 ['height','키 큰 사람',()=>me.height==='큰 편'],['height','키 작은 사람',()=>me.height==='작은 편'],
 ['look','잘생기거나 예쁜 사람',()=>me.look==='눈에 띄게 잘생김·예쁨'],['look','훈훈한 사람',()=>me.look==='훈훈'],['look','수수하고 평범한 외모',()=>me.look==='평범'],['look','개성 있게 생긴 사람',()=>me.look==='개성 있는 편'],
@@ -168,7 +168,7 @@ async function flushTx(){if(txBusy||ui==='ko'||!pendingTx.size)return;txBusy=tru
 const BAD=/개새끼|씨발|씨팔|시발(?!점)|병신|지랄|존나|좆|새끼|(?:자지|보지)(?=[를가])|fuck\w*|shit|bitch/gi;
 const mask=t=>String(t).replace(BAD,m=>'*'.repeat(m.length));
 // line i in the partner's language (null for Korean partners)
-function loc(p,i,w=''){const l=LANG[p.nat];if(!l)return null;const f=FL[l[0]][i].replace('{w}',w);KO[f]=KOL[i].replace('{w}',w);return f}
+function loc(p,i,w=''){return null;const f=FL[l[0]][i].replace('{w}',w);KO[f]=KOL[i].replace('{w}',w);return f}
 async function translate(t){const key=ui+t;if(ui==='ko'&&KO[t])return KO[t];if(KO[key])return KO[key];throw 0}
 const needTr=(p,s)=>ui==='ko'?!/[가-힣ㄱ-ㅣ]/.test(s):(LANG[p.nat]?.[0]||'ko')!==ui;
 // best installed voice for the character's language and gender
@@ -207,7 +207,7 @@ const CLING=['뭐해?','왜 연락 안 해','나 잊었어?','보고 싶어','�
 let openK=-1;
 function toast(k,text){document.querySelector('.toast')?.remove();const t=document.createElement('button');t.className='toast';t.textContent='💬 '+P[k].n+': '+mask(text);t.onclick=()=>{t.remove();if(favs[k]&&age>=19&&my.g)chat(P[k],favs[k])};document.body.append(t);setTimeout(()=>t.remove(),5000)}
 function ping(k){const f=favs[k],p=P[k],cling=p.ty==='집착형';if(!f||!p||(openK===+k&&app.querySelector('#log'))||(f.unread||0)>=(cling?20:5))return;
- const pool=LANG[p.nat]?(cling?[11,12,13,14]:[8,9,10]).map(n=>loc(p,n)):cling?CLING:PING[p.t],n=cling?2+(Math.random()*3|0):1;let text='';
+ const pool=false?(cling?[11,12,13,14]:[8,9,10]).map(n=>loc(p,n)):cling?CLING:PING[p.t],n=cling?2+(Math.random()*3|0):1;let text='';
  for(let j=0;j<n;j++){text=pool[Math.random()*pool.length|0];f.hist.push({who:p.n,text})}
  f.hist=f.hist.filter((h,i,a)=>h.who!==p.n||!h.text||a.findIndex(x=>x.who===p.n&&x.text===h.text)===i);let got=n;if(Math.random()<.3){const keys=Object.keys(SCENE);f.hist.push({who:p.n,photo:keys[Math.random()*keys.length|0]});got++;text+=' 📷'}
  f.hist=trim(f.hist);f.unread=(f.unread||0)+got;saveFavs();toast(k,text)}
@@ -1751,13 +1751,11 @@ function reply({p,texts,photos,love,fav,hist,fake,liar,real,mem}){
  if(p.ty==='회피형'&&topic&&['meet','flirt'].includes(topic.id))score--;
  if(score===1&&chance(.3))score=0;
  if(love<=1&&score<0&&topic?.id!=='provoke'&&chance(.6)){action='ghost';replies=['수고하세요']}
- else if(!fav&&mem.n>=4&&love<=2&&chance(.12)){action='ghost';replies=['수고하세요']}
+ else if(!fav&&mem.n>=4&&love<=2&&chance(.04)){action='ghost';replies=['수고하세요']}
  const res=out(replies.slice(0,2).map(s=>deco(s,p,love)),score,action);
  if(fav&&!photos&&chance(.25))res.photo=topic&&{food:'food',cafe:'cafe',pet:'cat',gym:'gym',book:'book',travel:'sea',sleep:'night'}[topic.id]||R(Object.keys(SCENE));
- if(lang&&action==='none'){const id=photos?'photo':topic?(HOBID.includes(topic.id)?'hob':FMAP[topic.id]||'etc'):ask?'ask':'etc';
-  const pool=FOR[lang][id]||FOR[lang].etc,[x,ko]=pick(pool,p);res.replies=[x];res.ko=[ko];
-  if(ask&&id!=='ask'&&chance(.4)){const[a,b]=pick(FOR[lang].ask,p);res.replies.push(a);res.ko.push(b)}}
- else if(lang&&action==='ghost'){res.replies=[FOR[lang].night[0][0]];res.ko=[FOR[lang].night[0][1]]}
+ // 외국인 상대: 한국어를 할 줄 아는 설정. 가끔 모국어를 한마디 섞음
+ if(lang&&action==='none'&&(topic?.id==='greet'||chance(.15))){const w={ja:['こんにちは!','ねえねえ','えへへ'],en:['hey!','omg','lol'],fr:['coucou!','oh là là','salut!'],pt:['oi!','nossa','kkk'],hi:['नमस्ते!','अरे','हाहा']}[lang];if(w)res.replies[0]=R(w)+' '+res.replies[0]}
  return res}
 const norm=t=>String(t).replace(/[^가-힣a-zA-Zぁ-んァ-ン一-龥à-ÿऀ-ॿ]/g,'').replace(/[ㅋㅎㅇ]/g,'');
 function chat(a){const{p,hist,mem}=a;mem.said=mem.said||[];
@@ -1973,7 +1971,7 @@ function chat(p,fav){
   while(sample&&queue.length&&!done&&logEl.isConnected){
    await online();if(done||!logEl.isConnected)break;
    const batch=queue.splice(0),sent=batch.map(m=>m.img?{who:'상대',text:m.text,img:m.img}:{who:'상대',text:m.text}),pics=batch.filter(m=>m.blob).slice(-1).map(m=>m.blob);
-   if(!BRAIN.crisis(batch.map(m=>m.text).join(' '))&&!fav&&pending<5&&left>0&&ignored===0&&hist.length>1&&Math.random()<TY[p.ty][2]){ignored=1;
+   if(!BRAIN.crisis(batch.map(m=>m.text).join(' '))&&!fav&&pending<5&&left>0&&ignored===0&&hist.length>1&&Math.random()<TY[p.ty][2]/4){ignored=1;
    note('읽음 · 답장이 없어요…');hist.push(...sent,{who:p.n,text:'(읽고 답장하지 않음)'});continue}
    $('#err').textContent=p.n+' 님이 입력 중…';
    try{await new Promise(f=>setTimeout(f,500+Math.random()*900));if(!logEl.isConnected)break;
@@ -2034,7 +2032,7 @@ function chat(p,fav){
   const ring=()=>{if(ringing||document.querySelector('.call'))return;ringing=true;const b=document.createElement('div');b.className='ring';
    b.innerHTML=`<p>📹 ${p.n} 님의 영상통화…</p><button class="hot">받기</button><button>거절</button>`;$('#log').after(b);const[y,n]=b.querySelectorAll('button');
    y.onclick=()=>{b.remove();ringing=false;call()};n.onclick=()=>{b.remove();ringing=false;say(loc(p,4)||'왜 끊어??')}};
-  const burst=async()=>{status(true);const set=LANG[p.nat]?[11,12,13,14].map(n=>(waves,loc(p,n))):SPAM[waves%3];waves++;for(const m of set){await new Promise(f=>setTimeout(f,500));if(!alive())return;say(m);hist.push({who:p.n,text:m})}if(waves>1)ring();last=Date.now()};
+  const burst=async()=>{status(true);const set=false?[11,12,13,14].map(n=>(waves,loc(p,n))):SPAM[waves%3];waves++;for(const m of set){await new Promise(f=>setTimeout(f,500));if(!alive())return;say(m);hist.push({who:p.n,text:m})}if(waves>1)ring();last=Date.now()};
   $('#send').addEventListener('click',()=>last=Date.now());$('#in').addEventListener('input',()=>last=Date.now());
   const t=setInterval(()=>{if(!alive()){clearInterval(t);return}if(love>=2&&hist.length&&!busy&&waves<3&&!document.querySelector('.call')&&Date.now()-last>12000){last=Date.now();burst()}},2000)}
  $('#send').onclick=send;suggest();$('#in').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send()}}
