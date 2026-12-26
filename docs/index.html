@@ -282,6 +282,7 @@ const V=[
 {open:'오 매칭!! 밥 먹었어요??',ghost:.12,style:'활발한 말투. 느낌표와 ㅋㅋㅋ, 🍝🔥 이모지를 자주 쓰고 금방 편한 말투를 섞는다.'},
 {open:'ㅎㅇ',ghost:.25,style:'짧고 무심한 말투. ㅇㅇ, ㄱㄱ, ㅇㅈ, 넵 같은 줄임말을 쓰고 이모지는 거의 안 쓴다. 관심이 생기면 말이 길어진다.'},
 {open:'오늘 별 잘 보여요.. ✨',ghost:.18,style:'감성적이고 조금 엉뚱한 말투. 말줄임표와 ✨🌙를 쓴다.'}];
+function suggest(){const bar=app.querySelector('#bar'),log=app.querySelector('#log'),box=document.createElement('div');box.id='sug';bar.before(box);const pool=['뭐해?','밥 먹었어?','취미가 뭐야?','오늘 뭐 했어?','주말에 뭐 할 거야?','영화 좋아해?','여행 좋아해?','음악 좋아해?','운동 좋아해?','고양이 좋아해?','카페 좋아해?','MBTI 뭐야?','직업이 뭐야?','이상형이 뭐야?','너 진짜 예쁘다','너 진짜 멋있다','오늘 너무 힘들었어','주말에 만날래?','ㅋㅋㅋㅋ','날씨 좋다','맛집 알아?','게임 좋아해?','이제 자야겠다'];const used=new Set();const fill=()=>{if(!box.isConnected)return;box.textContent='';let c=pool.filter(x=>!used.has(x));if(c.length<3){used.clear();c=pool}c.sort(()=>Math.random()-.5).slice(0,3).forEach(t=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='font-size:.85rem;padding:8px 12px;margin:3px';b.onclick=()=>{const i=app.querySelector('#in'),go=app.querySelector('#send');if(!i||!go)return;used.add(t);const keep=i.value;i.value=t;go.click();i.value=keep;fill()};box.append(b)})};fill();new MutationObserver(()=>{if(!app.querySelector('#send')){box.remove();return}if(!log.lastElementChild?.classList.contains('me'))fill()}).observe(log,{childList:true})}
 // ===== 무료 답변 엔진 (AI 없음, 모든 처리는 브라우저 안에서) =====
 const BRAIN=(()=>{
 const R=a=>a[Math.random()*a.length|0],chance=x=>Math.random()<x;
@@ -822,14 +823,15 @@ function chat({p,texts,photos,love,fav,hist,fake,liar,real,mem}){
 잘 모르겠어요 ㅎㅎ 그쪽은 어때요?|잘 모르겠어 ㅎㅎ 너는 어때?
 어려운 질문이네요 먼저 말해줘요|어려운 질문이네 먼저 말해줘`),p)))}
  else{const asked=mem.asked;mem.asked=null;
-  if(asked){replies.push(pickS(pick(L(`아 그렇구나|아 그렇구나
-오 그랬어요?|오 그랬어?
+  if(asked&&last.length<=14){replies.push(pickS(pick(L(`아 그렇구나|아 그렇구나
 ㅎㅎ 알려줘서 고마워요|ㅎㅎ 알려줘서 고마워
 오 기억해둘게요|오 기억해둘게`),p)));score=1}
-  else replies.push(pickS(pick(last.length<3?FB.q:FB.r,p)));
-  if(last.length<3){mem.short=(mem.short||0)+1;if(mem.short>2){score=-1;mem.short=0}}else if(last.length>15&&score<1)score=1;
-  if(!asked&&chance(p.ty==='회피형'?.1:.4)){ask=pickS(pick(FB.new,p));mem.asked='new'}}
- 
+  else{ // 못 알아들은 말: 아는 척하지 않기
+   replies.push(pickS(pick(L(`음? 무슨 말인지 잘 모르겠어요 ㅋㅋ|음? 뭔 말인지 모르겠어 ㅋㅋ
+갑자기요? ㅋㅋ 조금만 쉽게 말해줘요|갑자기? ㅋㅋ 쉽게 말해줘
+제가 잘 못 알아들었나 봐요|내가 잘 못 알아들었나 봐
+어.. 그건 뭐라고 답해야 할지 모르겠어요|어.. 그건 뭐라 해야 할지 모르겠다`),p)));
+   if(chance(p.ty==='회피형'?.2:.7)){ask=pickS(pick(FB.new,p));mem.asked='new'}}}
  // 성격 / 이야기 요소
  const ty=TY[p.ty];
  if(replies.length<2&&!ask&&!topic&&!/[?？]/.test(last)&&chance(.12))replies.push(pickS(pick(ty.r,p)));
@@ -960,7 +962,7 @@ function chat(p,fav){
   const burst=async()=>{status(true);const set=LANG[p.nat]?[11,12,13,14].map(n=>(waves,loc(p,n))):SPAM[waves%3];waves++;for(const m of set){await new Promise(f=>setTimeout(f,500));if(!alive())return;say(m);hist.push({who:p.n,text:m})}if(waves>1)ring();last=Date.now()};
   $('#send').addEventListener('click',()=>last=Date.now());$('#in').addEventListener('input',()=>last=Date.now());
   const t=setInterval(()=>{if(!alive()){clearInterval(t);return}if(love>=2&&hist.length&&!busy&&waves<3&&!document.querySelector('.call')&&Date.now()-last>12000){last=Date.now();burst()}},2000)}
- $('#send').onclick=send;$('#in').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send()}}
+ $('#send').onclick=send;suggest();$('#in').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send()}}
 
 new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')txNode(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{subtree:true,childList:true,characterData:true});
 const sel=document.getElementById('ui');sel.value=ui;sel.onchange=()=>{ui=sel.value;try{localStorage.setItem('ui',ui)}catch(e){}loadTx();pendingTx.clear();document.documentElement.lang=ui;walk(document.body)};
