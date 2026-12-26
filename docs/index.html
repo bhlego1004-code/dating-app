@@ -1675,6 +1675,14 @@ function reply({p,texts,photos,love,fav,hist,fake,liar,real,mem}){
  if(INNU.test(all)||CRUDE.test(all)){
   if(love>=4&&!fake){const x=say(fav?'ㅋㅋ 말투 뭐예요 그런 얘긴 나중에 만나서 해요|ㅋㅋ 말투 뭐야 그런 얘긴 만나서 해':'ㅎㅎ 여기선 좀 그렇고 따로 더 얘기해요|ㅎㅎ 여기선 좀 그렇고 따로 더 얘기하자',0,fav?'none':'offer');return x}
   return say('그런 말은 별로예요 차단할게요|말 좀 별로다 차단할게',-1,'block')}
+ // '어쩌라고'류: 받아치기 → 삐지기 → 차단
+ if(/어쩌라(고|구|는)|어쩔(?! ?수)|알 ?빠|내 ?알 ?바|ㅇㅉ/.test(last)){
+  mem.what=(mem.what||0)+1;
+  if(mem.what>=3||(love<=1&&!fav&&chance(.3)))return say(R(['계속 그렇게 말할 거면 그만할게요 차단해요|계속 그럴 거면 됐어 차단한다','말 섞기 싫어졌어요 차단할게요|말 섞기 싫다 차단','여기까지 할게요 좋은 사람 만나요 차단합니다|여기까지 하자 차단']),-1,'block');
+  const playful=['장난꾸러기','4차원','츤데레','직진형'].includes(p.ty);
+  if(mem.what===1&&chance(playful?.85:.35)){mem.asked=null;return say(R(['어쩌긴요 저랑 더 놀아야죠|어쩌긴 나랑 더 놀아야지','어쩌라고라니 사랑해달라고요 농담|어쩌라고라니 예뻐해달라고 농담','저쩌라고요 ㅋㅋ|저쩌라고 ㅋㅋ','어쩔티비 저쩔냉장고|어쩔티비 저쩔냉장고','오 세게 나오는데요 저도 안 져요|오 세게 나오네 나도 안 져','답장하라고요 지금 하고 있잖아요|답장하라고 지금 하고 있잖아','그럼 가위바위보로 정해요 누가 삐질지|그럼 가위바위보로 정하자 누가 삐질지']),0)}
+  mem.sulk=1;mem.asked=null;return say(R(['.. 됐어요 저 삐졌어요|.. 됐어 나 삐짐','말 그렇게 하면 서운해요|말 그렇게 하면 서운해','흥 이제 답장 느리게 할 거예요|흥 이제 답장 느리게 할 거야','방금 건 상처였어요 사과 받을게요|방금 건 상처다 사과해','치.. 저만 신났나 봐요|치.. 나만 신났나 봐']),-1)}
+ if(mem.sulk&&/미안|장난|농담|삐졌|삐짐|화 ?났|화 ?풀|화내지|쏘리/.test(last)){mem.sulk=0;mem.what=0;mem.asked=null;return say(R(['.. 이번만 봐줄게요|.. 이번만 봐준다','맛있는 거 사주면 풀릴지도요|맛있는 거 사주면 풀릴지도','사과 빨라서 용서|사과 빨라서 용서','저 원래 금방 풀려요 다음엔 안 돼요|나 금방 풀려 다음엔 안 돼']),1)}
  // 기억
  mem.n=(mem.n||0)+1;const same=all===mem.prev;mem.prev=all;
  let replies=[],score=0,action='none',topic=null,ask=null;
