@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>두근두근 스와이프</title>
+<meta name="claude:search" content="가상의 성인 캐릭터 프로필을 좌우로 넘기고, 매칭되면 선택지로 대화해 데이트 약속을 잡는 연애 시뮬레이션 게임. Dating app swipe simulation game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+body{margin:0;background:#2a1b3d;color:#fff;font-family:system-ui,sans-serif;text-align:center}
+main{max-width:380px;margin:auto;padding:16px}
+.card{border-radius:24px;padding:24px 20px;color:#24152f;touch-action:pan-y;cursor:grab;user-select:none;transition:transform .25s}
+.face{width:100%;max-width:300px;margin:auto}.face svg{display:block;width:100%;pointer-events:none;box-sizing:border-box;border:4px solid #111;background:#fff radial-gradient(#999 1.2px,transparent 1.5px) 0 0/7px 7px;filter:grayscale(1) contrast(1.35)}.face img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;pointer-events:none}.pick{display:inline-block;border-radius:24px;padding:12px 20px;margin:6px;background:#ff6f91;color:#24152f;cursor:pointer}
+.face svg.glam{filter:none;border-color:#ffb8d0;border-radius:18px;background:linear-gradient(160deg,#ffe3ee,#dcd6ff)}
+.perfect{background:#ff6f91;color:#24152f;border-radius:16px;padding:10px;font-weight:700}
+.ideal{background:#fff;color:#24152f;border-radius:20px;padding:14px 16px;margin:12px 0;text-align:left}.ideal h3{margin:0 0 8px;font-size:1rem}.ideal ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0}.ideal li{border:1.5px solid #cbb8dd;border-radius:20px;padding:6px 12px;font-size:.9rem}.ideal li.on{background:#ff6f91;border-color:#ff6f91;font-weight:700}.ideal p{margin:10px 0 0;font-size:.85rem;opacity:.75}
+.fav{display:flex;align-items:center;gap:14px;width:100%;margin:8px 0;text-align:left}.fav .face{width:64px;margin:0}.fav .face svg{border-width:2px}
+.badge{display:inline-block;min-width:22px;padding:0 6px;margin-left:8px;border-radius:11px;background:#e0245e;color:#fff;font:700 13px/22px system-ui;text-align:center}.toast{position:fixed;left:16px;right:16px;top:calc(12px + env(safe-area-inset-top,0px));max-width:380px;margin:auto;z-index:6;background:#fff;box-shadow:0 6px 20px #0008}
+.msg .tr{display:block;margin:6px 0 0;padding:4px 10px;font-size:.75rem}
+.favrow{display:flex;align-items:center}.favrow .fav{flex:1;min-width:0}.favrow .del{padding:10px 12px;font-size:.8rem;margin-right:0}
+.msg.photo{width:200px;padding:6px}.msg.photo img,.msg.photo svg{display:block;width:100%;border-radius:12px}.msg.photo small{display:block;padding:4px}#bar .pick{margin:0;padding:12px 14px}
+.meta{font-size:.9rem;opacity:.75;margin:0}.tags{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;list-style:none;margin:8px 0 0;padding:0}.tags li{background:#ffffffaa;border-radius:20px;padding:5px 11px;font-size:.85rem}.card h2{margin:12px 0 2px}.acts{display:flex;justify-content:center;gap:36px;margin:12px 0 0}.acts button{width:68px;height:68px;border-radius:50%;padding:0;font-size:1.7rem}details{background:#3a2852;border-radius:20px;padding:12px 16px;margin:12px 0}summary{cursor:pointer}button.link{background:none;color:#cbb8dd;font-size:.85rem}
+.favrow span.fav{display:flex;gap:14px;align-items:center}
+.mini{max-width:110px}
+button{font:inherit;border:0;border-radius:24px;padding:12px 20px;margin:6px;background:#fff;color:#2a1b3d}
+button.hot{background:#ff6f91;color:#24152f}
+.msg{max-width:80%;padding:10px 14px;border-radius:18px;margin:8px 0;text-align:left;width:fit-content;background:#46325f}
+.me{margin-left:auto;background:#ff6f91;color:#24152f}
+#choices button{display:block;width:100%;margin:8px 0}
+#bar{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:12px}#in{flex:1;min-width:0;font:inherit;padding:12px;border-radius:24px;border:0}
+select{font:inherit;padding:8px;border-radius:12px}
+textarea{width:100%;box-sizing:border-box;font:inherit;border-radius:12px;padding:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0}.row input,.row select{flex:1;max-width:70%;font:inherit;padding:8px;border-radius:12px;border:0}
+.agein{font:inherit;padding:12px;border-radius:24px;border:0;width:120px;text-align:center}
+.call{position:fixed;inset:0;overflow:auto;background:#110c1c;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px));z-index:5}
+.call .row{max-width:380px;margin:8px auto}.call .row input{max-width:none}.call .face.on svg,.call .face.on img{animation:talk .5s infinite alternate}
+@keyframes talk{to{transform:translateY(-6px) scale(1.02)}}@media(prefers-reduced-motion:reduce){.call .face.on *{animation:none!important}}
+.ring{border:2px solid #ff6f91;border-radius:20px;margin:8px 0;padding:6px;background:#3a2352}
+</style></head><body><main><h1>두근두근 스와이프</h1><select id="ui" aria-label="언어 / Language"><option value="ko">한국어</option><option value="zh">中文</option><option value="ja">日本語</option><option value="en">English</option></select> <button id="favbtn"></button><div id="app"></div></main>
+<script>
+const P=[
+{n:'서윤',a:27,f:'👩‍🎨',c:'#ffd6a5',bio:'일러스트레이터. 비 오는 날 카페를 좋아해요.',q:[
+['안녕하세요! 프로필에서 뭐가 제일 눈에 들어왔어요?','비 오는 날 카페요. 저도 좋아해요','웃는 인상이 좋았어요','음, 딱히 기억 안 나요','그냥 사진이요'],
+['저는 요즘 동네 고양이를 그려요.','그림 궁금해요! 보여줄 수 있어요?','고양이 그림이라니 귀엽네요','아, 그렇구나','저는 고양이 별로예요'],
+['이번 주말에 뭐 해요?','새로 생긴 카페 같이 갈래요?','날씨 좋으면 산책할까 해요','아직 모르겠어요','하루 종일 잘 거예요']]},
+{n:'지호',a:29,f:'🧑‍🍳',c:'#caffbf',bio:'파스타 만드는 요리사. 맛집 지도 수집 중.',q:[
+['반가워요! 제일 좋아하는 음식이 뭐예요?','직접 만든 파스타라면 뭐든요','요리사라는 소개가 궁금했어요. 저는 한식파예요','배만 부르면 돼요','아무거나요'],
+['어제 새 메뉴를 실패했어요…','다음엔 될 거예요. 뭐였는데요?','속상했겠어요. 힘내요','저런…','요리사 맞아요?'],
+['맛있는 거 좋아해요?','그럼요, 맛집 지도 보여주세요','좋아해요. 특히 매운 거요','그냥 보통이에요','다이어트 중이라서요']]},
+{n:'민재',a:26,f:'🧗',c:'#a0c4ff',bio:'클라이밍 3년 차. 새벽 공기를 좋아해요.',q:[
+['안녕하세요! 운동 좋아하세요?','배워보고 싶었어요','가끔 산책 정도는 해요','별로 안 해요','숨쉬기 운동만요'],
+['처음엔 손바닥이 엄청 아파요.','그래도 정상에 닿으면 뿌듯하겠네요','장갑 끼면 좀 낫나요?','그렇군요','그걸 왜 해요?'],
+['초보 코스 있는데 올래요?','좋아요! 끝나고 밥 살게요','구경부터 해도 돼요?','시간 봐서요','음… 다음 생에요']]},
+{n:'하린',a:28,f:'👩‍🚀',c:'#e0bbff',bio:'천문대 해설사. 별 이야기는 밤새 가능.',q:[
+['별 보는 거 좋아해요?','좋아해요. 아는 별자리는 적지만요','가끔 하늘 보면 기분 좋아져요','잘 몰라요','별거 아니잖아요'],
+['겨울엔 오리온이 제일 잘 보여요.','허리띠 별 세 개 맞죠?','오늘 밤에 한번 찾아볼게요','그래요?','추운데 왜 봐요'],
+['이번에 관측회가 있어요.','따뜻한 코코아 챙겨 갈게요','재밌겠다, 언제예요?','생각해 볼게요','바빠서요']]}];
+// hair, hair light, eyes, clothes, style(0 long,1 short,2 ponytail,3 bob), lashes
+function art(id,[h,hl,e,cl,st,lash,skin='#ffe8da'],glam){
+ const ln='stroke="#2a1730" stroke-width="2.5" stroke-linejoin="round"';
+ const back=[
+ 'M60 110C60 20 240 20 240 110C245 190 255 240 285 275L245 262L250 298L205 255H95L50 298L55 262L15 275C45 240 55 190 60 110Z',
+ 'M66 135C45 15 255 15 234 135L250 172L222 162L220 195L198 170H102L80 195L78 162L50 172Z',
+ 'M66 120C55 20 220 5 232 85C300 70 290 180 262 215L285 252C225 245 215 180 232 130L220 170H80Z',
+ 'M58 118C55 15 245 15 242 118C248 185 258 212 232 232L210 205L190 225H110L90 205L68 232C42 212 52 185 58 118Z'][st];
+ const eye=x=>{const o=x<150?-1:1,H=lash?27:19;return `<g transform="translate(${x} 148)">
+  <path d="M-23 ${-H/2}Q0 ${-H-7} 23 ${-H/2}L19 ${H/2+4}Q0 ${H+6} -18 ${H/2+4}Z" fill="#fff"/>
+  <ellipse cy="2" rx="15" ry="${H}" fill="url(#e${id})" ${ln}/><ellipse cy="1" rx="6" ry="${H/2}" fill="#1a0d2b"/>
+  <ellipse cx="-6" cy="${-H/2}" rx="6" ry="8" fill="#fff"/><circle cx="7" cy="${H/2}" r="3.5" fill="#fff"/><path d="M-9 ${H-6}Q0 ${H} 9 ${H-6}" fill="none" stroke="#fff" stroke-width="2.5" opacity=".7"/>
+  <path d="M-25 ${-H/2+1}Q0 ${-H-13} 25 ${-H/2-1}L${o*31} ${-H/2-7}L${o*24} ${-H/2+6}Q0 ${-H-3} -23 ${-H/2+6}Z" fill="#2a1730"/>
+  <path d="M-16 ${-H-19}Q0 ${-H-26} 17 ${-H-18}" fill="none" stroke="${h}" stroke-width="3" stroke-linecap="round"/></g>`};
+ return `<svg class="${glam?'glam':''}" viewBox="0 0 300 300" role="img" aria-label="캐릭터 일러스트"><defs><linearGradient id="e${id}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1a0d2b"/><stop offset=".55" stop-color="${e}"/><stop offset="1" stop-color="${hl}"/></linearGradient></defs>
+ <path d="M40 40l4 14 14 4-14 4-4 14-4-14-14-4 14-4ZM260 30l3 10 10 3-10 3-3 10-3-10-10-3 10-3Z" fill="#fff"/>
+ <path d="${back}" fill="${h}" ${ln}/>
+ <path d="M134 200h32v38h-32z" fill="${skin}" ${ln}/><path d="M134 212q16 14 32 0v-12h-32z" fill="#6b2d1f" opacity=".18"/>
+ <path d="M45 300Q60 240 132 232L150 252L168 232Q240 240 255 300Z" fill="${cl}" ${ln}/><path d="M132 232L150 272L168 232L158 228L150 248L142 228Z" fill="#fff" ${ln}/>
+ <path d="M82 112C82 55 218 55 218 112Q220 160 208 178Q190 204 150 224Q110 204 92 178Q80 160 82 112Z" fill="${skin}" ${ln}/>
+ ${eye(116)}${eye(184)}
+ <path d="M92 180l8-9M101 182l8-9M110 182l8-9M186 182l8-9M195 182l8-9M204 180l8-9" stroke="#ff7b96" stroke-width="2" opacity=".7"/>
+ <path d="M151 176l-3 5h4" fill="none" stroke="#c98876" stroke-width="1.8"/><path d="M139 193Q150 196 161 193Q157 206 150 206T139 193Z" fill="#b8435c" ${ln}/>
+ <path d="M80 160C55 30 120 35 152 36C225 32 245 80 221 165L212 112L204 130L190 82L182 122Q170 105 166 75L148 128Q140 105 142 80L112 124L115 90L94 134L90 115Z" fill="${h}" ${ln}/>
+ <path d="M94 76L110 62L113 72L134 56L138 68L162 55L164 68L187 60L188 72L207 76L203 66Q155 35 100 66Z" fill="${hl}"/>
+ <path d="M150 37Q140 8 172 14Q154 20 160 37" fill="${h}" ${ln}/>${glam?`
+ <g transform="translate(116 148)"><circle cx="5" cy="-6" r="3" fill="#fff"/><path d="M-24 -17l-9 -9M-17 -24l-5 -10" stroke="#2a1730" stroke-width="3" stroke-linecap="round" opacity="${lash?1:0}"/></g>
+ <g transform="translate(184 148)"><circle cx="5" cy="-6" r="3" fill="#fff"/><path d="M24 -17l9 -9M17 -24l5 -10" stroke="#2a1730" stroke-width="3" stroke-linecap="round" opacity="${lash?1:0}"/></g>
+ <g fill="#ff6f91" opacity=".28"><ellipse cx="103" cy="181" rx="16" ry="9"/><ellipse cx="197" cy="181" rx="16" ry="9"/></g>
+ ${lash?'<path d="M139 193Q150 189 161 193Q157 207 150 207T139 193Z" fill="#e0436b"/><ellipse cx="146" cy="199" rx="4" ry="2" fill="#fff" opacity=".8"/>':''}
+ <path d="M90 72Q150 34 214 70" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".45"/>
+ <g fill="#ffe27a" stroke="#b8860b" stroke-width="1.5"><circle cx="84" cy="182" r="5"/><circle cx="216" cy="182" r="5"/><path d="M42 105l6 17 17 6-17 6-6 17-6-17-17-6 17-6ZM258 78l5 13 13 5-13 5-5 13-5-13-13-5 13-5ZM255 232l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z"/></g>`:''}</svg>`}
+[['#5a3426','#a86b4c','#c9803a','#f4a261',0,1],['#1f2a37','#48607a','#3d9a6a','#ffffff',1,0],['#2b3a67','#6b86c9','#4a90e2','#3a3f55',2,0],['#4b2d73','#9d75c9','#a45ee5','#2e2a5e',3,1]].forEach((o,k)=>{P[k].look=o;P[k].f=art(k,o)});
+const JOBS=['마이크로 인플루언서','무직','교사','유튜버','프리랜서','스타트업 대표','숏폼 편집자','간호사','개발자','초등교사','바리스타','마케터','수의사','사진작가','회계사','트레이너','건축가','플로리스트','승무원','연구원','디자이너','은행원','약사','작가','PD','치위생사','공무원','제빵사','통역사','물리치료사'];
+const LIKES=['영화','러닝','베이킹','여행','게임','전시회','캠핑','밴드 음악','수영','독서','맛집','사진','자전거'];
+const NAT={'한국':['🇰🇷'],'일본':['🇯🇵','유이 미오 하루카 아오이 사쿠라 리코 히나 메이 나나 코토네 린','렌 소타 유토 하루토 유키 다이키 카이토 쇼타 리쿠 타쿠미 히로'],'미국':['🇺🇸','Emma Maya Zoe Ava Lily Chloe Grace Nora Ella Ruby Hazel','Ethan Noah Liam Jayden Mason Logan Owen Caleb Dylan Ryan Carter'],'프랑스':['🇫🇷','Chloé Léa Inès Manon Camille Sarah Juliette Alice Lina Zoé Clara','Louis Hugo Jules Adam Gabriel Arthur Nathan Paul Théo Raphaël Enzo'],'브라질':['🇧🇷','Julia Marina Bia Larissa Camila Fernanda Luana Carol Bruna Isa Nina','Lucas Mateus Rafa Thiago Pedro Davi Bruno Caio Diego André Vitor'],'인도':['🇮🇳','Priya Anika Diya Meera Isha Kavya Riya Sana Neha Tara Aisha','Arjun Rohan Kabir Vivek Aarav Dev Ishaan Karan Nikhil Aditya Sahil'],'나이지리아':['🇳🇬','Amara Zainab Ngozi Temi Adaeze Funmi Kemi Chioma Halima Bisi Yetunde','Chidi Tunde Emeka Femi Ade Kunle Ifeanyi Obinna Segun Musa Dayo']};
+const KR=['서아 하윤 예서 소민 지안 유나 채은 다온'.split(' '),'지환 태오 로운 시윤 은우 도현 준혁 하준'.split(' ')];
+const SKIN=['#ffe8da','#f6d3b8','#e8b890','#c68a62','#9a6445','#6f442e'];
+const TONES={'한국':[0,1],'일본':[0,1],'미국':[0,2,3,5],'프랑스':[0,1,3,4],'브라질':[1,2,3,4],'인도':[2,3,4],'나이지리아':[4,5]};
+P.forEach(p=>p.nat='한국');
+const HC=[['#3a2418','#7a533c'],['#1f2a37','#48607a'],['#6b3b23','#b97a4e'],['#2b3a67','#6b86c9'],['#4b2d73','#9d75c9'],['#8a5a20','#d8a85a'],['#5e1f2e','#a8485c']];
+const EY=['#c9803a','#3d9a6a','#4a90e2','#a45ee5','#c0506a'],CL=['#f4a261','#ffffff','#3a3f55','#2e2a5e','#8fbf9f','#d9798b'],BG=['#ffd6a5','#caffbf','#a0c4ff','#e0bbff','#ffc6c6','#fdffb6'];
+'유진f 도윤m 수아f 시우m 지민f 예준m 채원f 건우m 다은f 현우m 소율f 우진m 나연f 태윤m 가은f 승현m 예린f 정우m 지우f 동현m 아린f 성민m 윤서f 재윤m 혜원f 준서m 보라f 상훈m 미소f 영재m 은채f 태현m 세아f 진혁m 다인f 규민m 수빈f 찬영m 연우f 한결m 주하f 민석m 선영f 강민m 지현f 호준m'.split(' ').concat(Array.from({length:100},(_,n)=>{const j=n+46;return (j%7===0?['','김','이','박'][((j/14|0)-3)/8|0]+KR[j%2][((j/14|0)-3)%8]:'x')+(j%2?'m':'f')})).forEach((w,j)=>{const k=P.length,g=w.slice(-1)==='f',h=HC[j%7],nat=Object.keys(NAT)[j%7],names=NAT[nat][g?1:2],nm=names?names.split(' ')[(j/14|0)%11]+['',' B.',' M.'][(j/14|0)/11|0]:w.slice(0,-1),skin=SKIN[TONES[nat][(j/7|0)%TONES[nat].length]];
+ const look=[h[0],h[1],EY[j%5],CL[j%6],g?[0,2,3][(j>>1)%3]:1,g?1:0,skin],glam=/승무원|인플루언서|연습생/.test(JOBS[j%23]);
+ P.push({look,n:nm,nat,a:j<46?20+(j*7)%25:20+(j*7)%47,c:BG[j%6],bio:JOBS[j%23]+'. 요즘 '+LIKES[j%13]+'에 빠졌어요.',f:art(k,look,glam)});const np=P[P.length-1];if(np.a>=45){np.f=np.f.replace('</svg>','<path d="M98 196q6 6 5 14M202 196q-6 6-5 14M128 92q22-6 44 0" fill="none" stroke="#7a4a3a" stroke-width="2" opacity=".55"/><path d="M92 92q8-22 30-32M208 92q-8-22-30-32" fill="none" stroke="#d9d9d9" stroke-width="5" stroke-linecap="round"/></svg>')}});
+const app=document.getElementById('app');let i=0,dates=0,reports=0,charm=1;
+// ===== 캐릭터 사진 넣는 곳 =====
+// 번호(0~149): 이미지 data URI. 예) const PHOTOS={0:'data:image/jpeg;base64,...',1:'data:image/jpeg;base64,...'};
+// 번호별 캐릭터는 P[번호].n(이름), P[번호].g(성별), P[번호].a(나이), P[번호].nat(국가). 모두 가상의 성인.
+const PHOTOS={};
+P.forEach((p,k)=>{p.k=k;p.t=k%4;if(PHOTOS[k])p.f='<img alt="'+p.n+' 프로필 사진" src="'+PHOTOS[k]+'">';p.art=p.f;try{const u=localStorage.getItem('img'+k);if(u)setImg(p,u)}catch(e){}});
+function setImg(p,u){p.f='<img alt="내가 넣은 프로필 이미지" src="'+u+'">'}
+function load(p,file){if(!file)return;const url=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{const s=Math.min(1,600/Math.max(im.width,im.height)),cv=document.createElement('canvas');
+  cv.width=im.width*s;cv.height=im.height*s;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+  const u=cv.toDataURL('image/jpeg',.85);URL.revokeObjectURL(url);setImg(p,u);try{localStorage.setItem('img'+p.k,u)}catch(e){}home()};
+ im.onerror=()=>alertMsg('이 파일은 열 수 없어요. JPG나 PNG를 골라주세요.');im.src=url}
+function alertMsg(t){const m=app.querySelector('#err');if(m)m.textContent=t}
+P.forEach((p,k)=>{p.g=k<4?['f','m','m','f'][k]:'fm'[k%2];p.o=k%5===3?'동성애자':k%5===4?'양성애자':'이성애자'});
+const TY={'안정형':['🌿','연락이 꾸준하고 솔직해요',.05,'안정적이고 솔직하다. 서운하면 차분히 말한다.'],
+'집착형':['🔗','연락이 폭주할 수 있어요',0,'집착이 심하다. 서운해하고 누구랑 있는지 캐묻는다. 자해, 죽음, 협박 얘기는 절대 하지 않는다.'],
+'회피형':['💨','읽씹이 잦아요',.45,'거리를 둔다. 답이 짧고 약속이나 깊은 얘기는 슬쩍 피한다. 친해지면 조금 풀린다.'],
+'직진형':['🔥','마음을 숨기지 않아요',.05,'호감을 바로 표현하고 만남을 먼저 제안한다.'],
+'츤데레':['😤','툴툴대지만 챙겨줘요',.15,'무심한 척 툴툴대면서 은근히 챙긴다.'],
+'장난꾸러기':['🤪','농담을 좋아해요',.1,'장난과 드립이 많고 가끔 놀린다.'],
+'4차원':['🛸','대화가 어디로 튈지 몰라요',.2,'엉뚱한 상상과 뜬금없는 질문을 한다.']};
+const MBTI=['ENFP','ISTJ','INFJ','ESTP','ISFP','ENTJ','INTP','ESFJ','ISTP','INFP','ENTP'];
+P.forEach((p,k)=>{p.ty=k<4?['안정형','직진형','회피형','4차원'][k]:Object.keys(TY)[(k*3)%7];p.mbti=MBTI[(k*5)%11];p.quiet=(k*7)%10<3;p.spd=p.ty==='집착형'?0:p.ty==='회피형'?2:k%3});
+const SPD=[['⚡ 칼답',1,3],['🐢 느린 답',8,15],['🐌 많이 느린 답',25,40]];
+const WANT=[['body','몸이 좋은 사람',()=>me.body==='운동한 몸'],['body','마른 사람',()=>me.body==='마른 편'],['body','보통 체형인 사람',()=>me.body==='보통'],
+['height','키 큰 사람',()=>me.height==='큰 편'],['height','키 작은 사람',()=>me.height==='작은 편'],
+['look','잘생기거나 예쁜 사람',()=>me.look==='눈에 띄게 잘생김·예쁨'],['look','훈훈한 사람',()=>me.look==='훈훈'],['look','수수하고 평범한 외모',()=>me.look==='평범'],['look','개성 있게 생긴 사람',()=>me.look==='개성 있는 편'],
+['money','경제적으로 여유 있는 사람',()=>me.money==='여유 있음'||me.money==='매우 부유'],['money','소박하게 사는 사람',()=>['학생·준비 중','빠듯함','보통'].includes(me.money)]];
+const PAIR=[];WANT.forEach((x,i)=>WANT.forEach((y,j)=>{if(i<j&&x[0]!==y[0])PAIR.push([i,j])}));
+const SMK={no:['🚭 비흡연자 선호','비흡연'],any:['🤷 흡연 상관없음','비흡연'],yes:['🚬 흡연자 선호','흡연']};
+// score change from smoking compatibility
+const smoke=p=>{if(!me.smoke)return 0;const s=me.smoke!=='비흡연';return p.smk==='no'?(s?-.4:.05):p.smk==='yes'?(s?.15:-.1):0};
+const HOB=['운동','여행','독서','요리','카페','영화','게임','산책'];
+P.forEach((p,k)=>{p.want=PAIR[(k*17)%PAIR.length];p.hob=HOB[(k*3)%8];const r=(k*3)%10;p.smk=r<5?'no':r<8?'any':'yes'});
+// 2 = perfect, 1 = partly or nothing entered, 0 = no match
+const base2=p=>me.height||me.body||me.look||me.money?(()=>{const n=p.want.filter(x=>WANT[x][2]()).length,h=(me.hobby||'').includes(p.hob);return n===2&&h?2:n||h?1:0})():1;
+const match2=p=>{const m=base2(p);return smoke(p)<=-.4?0:smoke(p)<0?Math.min(m,1):m};
+const LANG={'일본':['ja','일본어','ja-JP'],'미국':['en','영어','en-US'],'프랑스':['fr','프랑스어','fr-FR'],'브라질':['pt','브라질 포르투갈어','pt-BR'],'인도':['hi','힌디어','hi-IN'],'나이지리아':['en','영어','en-NG']};
+// canned lines: same order in every language; {w} = messenger name
+const KOL=['안녕! 매칭돼서 반가워 ☺️','우리 {w} 교환할래?','잘 지내','오케이, 천천히 하자','왜 끊어??','주말에 만나자! 📅','좋은 사람 만나길 바라 👋','여보세요? 보인다 ㅎㅎ','뭐 해? ☕','점심 먹었어?','갑자기 생각났어 🌷','뭐 해?','왜 연락 안 해','보고 싶어','답장해 줘 ㅠㅠ'];
+const FL={ja:['こんにちは！マッチできて嬉しい ☺️','{w}交換しない？','元気でね','OK、ゆっくりいこう','なんで切るの？？','週末に会おう！📅','いい人に出会えますように 👋','もしもし？見えてるよ','何してる？☕','お昼食べた？','ふと思い出した 🌷','何してるの？','なんで連絡くれないの','会いたい','返事して 🥺'],
+en:['hey! glad we matched ☺️','wanna swap {w}?','take care','okay, no rush','why did you hang up??','let’s meet this weekend! 📅','hope you find someone great 👋','hello? i can see you lol','what are you up to? ☕','had lunch yet?','you just crossed my mind 🌷','what are you doing?','why aren’t you texting me','i miss you','please reply 🥺'],
+fr:['coucou ! content(e) de ce match ☺️','on échange nos {w} ?','prends soin de toi','ok, on prend notre temps','pourquoi tu raccroches ??','on se voit ce week-end ! 📅','je te souhaite de belles rencontres 👋','allô ? je te vois haha','tu fais quoi ? ☕','t’as mangé ?','je pensais à toi 🌷','tu fais quoi là ?','pourquoi tu m’écris pas','tu me manques','réponds-moi 🥺'],
+pt:['oi! amei o match ☺️','vamos trocar {w}?','se cuida','beleza, sem pressa','por que desligou??','bora se ver no fim de semana! 📅','espero que você ache alguém legal 👋','alô? tô te vendo kkk','o que cê tá fazendo? ☕','já almoçou?','lembrei de você 🌷','tá fazendo o quê?','por que não me chama','saudade','me responde 🥺'],
+hi:['हाय! मैच होकर अच्छा लगा ☺️','{w} एक्सचेंज करें?','अपना ध्यान रखना','ठीक है, कोई जल्दी नहीं','फ़ोन क्यों काटा??','इस वीकेंड मिलते हैं! 📅','तुम्हें कोई अच्छा मिले 👋','हेलो? दिख रहे हो हाहा','क्या कर रहे हो? ☕','लंच किया?','अभी तुम्हारी याद आई 🌷','क्या चल रहा है?','मैसेज क्यों नहीं करते','तुम्हारी याद आ रही है','जवाब दो ना 🥺']};
+const KO={};
+// ===== 화면 언어 =====
+const UINAME={ko:'한국어',zh:'중국어(간체)',ja:'일본어',en:'영어'};
+let ui='ko';try{ui=localStorage.getItem('ui')||'ko'}catch(e){}
+let TX={};const loadTx=()=>{TX={};try{TX=JSON.parse(localStorage.getItem('tx-'+ui))||{}}catch(e){}};loadTx();
+const HAN=/[가-힣]/,pendingTx=new Set();let txTimer=0,txBusy=false;
+function txNode(n){const el=n.parentElement;if(!el||el.closest('script,style,textarea,#ui,.msg span,#sub'))return;
+ if(HAN.test(n.nodeValue))n._ko=n.nodeValue;else if(!n._ko||n.nodeValue===n._out)return;else{n._ko=null;return}
+ if(el.tagName==='OPTION'&&!el.hasAttribute('value'))el.setAttribute('value',n._ko);
+ paint(n)}
+function paint(n){const k=n._ko;if(!k)return;if(ui==='ko'){if(n.nodeValue!==k)n.nodeValue=k;return}
+ if(TX[k]){n._out=TX[k];if(n.nodeValue!==TX[k])n.nodeValue=TX[k]}else{pendingTx.add(k);clearTimeout(txTimer);txTimer=setTimeout(flushTx,150)}}
+function walk(root){if(root.nodeType===3)return txNode(root);if(root.nodeType!==1)return;
+ for(const e of [root,...root.querySelectorAll('[placeholder]')])if(e.placeholder){if(HAN.test(e.placeholder))e._ph=e.placeholder;if(e._ph){const v=ui==='ko'?e._ph:TX[e._ph];if(v){if(e.placeholder!==v)e.placeholder=v}else pendingTx.add(e._ph)}}
+ const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n._ko&&!HAN.test(n.nodeValue)&&n.nodeValue===n._out)paint(n);else txNode(n)}
+ if(pendingTx.size){clearTimeout(txTimer);txTimer=setTimeout(flushTx,150)}}
+async function flushTx(){if(txBusy||ui==='ko'||!pendingTx.size)return;txBusy=true;const lang=ui,batch=[...pendingTx].slice(0,40);let ok=false;
+ try{const sample=window.claude&&await window.claude.use('sample');if(sample){const r=await sample.json(`데이팅 게임 화면 문구를 ${UINAME[lang]}로 번역하라. 이모지, 숫자, 기호는 그대로 두고 순서와 개수를 유지해 같은 길이의 JSON 배열만 출력: ${JSON.stringify(batch)}`);
+  if(lang===ui&&Array.isArray(r)){batch.forEach((k,n)=>{pendingTx.delete(k);if(typeof r[n]==='string'&&!HAN.test(r[n]))TX[k]=r[n]});ok=true;try{localStorage.setItem('tx-'+ui,JSON.stringify(TX))}catch(e){}}}}catch(e){}
+ txBusy=false;if(ok){walk(document.body)}}
+// hide swear words and crude words with one * per letter
+const BAD=/개새끼|씨발|씨팔|시발(?!점)|병신|지랄|존나|좆|새끼|(?:자지|보지)(?=[를가])|fuck\w*|shit|bitch/gi;
+const mask=t=>String(t).replace(BAD,m=>'*'.repeat(m.length));
+// line i in the partner's language (null for Korean partners)
+function loc(p,i,w=''){const l=LANG[p.nat];if(!l)return null;const f=FL[l[0]][i].replace('{w}',w);KO[f]=KOL[i].replace('{w}',w);return f}
+async function translate(t){const key=ui+t;if(ui==='ko'&&KO[t])return KO[t];if(KO[key])return KO[key];const sample=window.claude&&await window.claude.use('sample');if(!sample)throw 0;const r=await sample(`다음 메시지를 자연스러운 ${UINAME[ui]}로 번역해서 번역문만 출력하라: ${JSON.stringify(t)}`);return KO[key]=r.text.trim()}
+const needTr=(p,s)=>ui==='ko'?!HAN.test(s):(LANG[p.nat]?.[0]||'ko')!==ui;
+// best installed voice for the character's language and gender
+function voiceFor(p){const code=(LANG[p.nat]?LANG[p.nat][2]:'ko-KR'),all=(window.speechSynthesis?.getVoices()||[]).filter(v=>v.lang.replace('_','-').startsWith(code.slice(0,2)));
+ const F=/female|yuna|sun-?hi|heami|jimin|kyoko|nanami|haruka|samantha|zira|aria|jenny|am[ée]lie|denise|luciana|francisca|swara|lekha|ezinne/i,M=/\bmale|in-?joon|hyunsu|keita|otoya|ichiro|daniel|\bguy\b|david|thomas|henri|antonio|hemant|madhur|abeo/i;
+ const good=v=>(/natural|neural|premium|enhanced|online|google/i.test(v.name)?4:0)+((p.g==='f'?F:M).test(v.name)?8:0)-((p.g==='f'?M:F).test(v.name)?8:0)+(v.lang.replace('_','-')===code?1:0);
+ return all.sort((a,b)=>good(b)-good(a))[0]}
+function addTranslate(box,span,text){const b=document.createElement('button');b.className='tr';b.textContent='번역';let on=false;
+ b.onclick=async()=>{if(on){span.textContent=mask(text);b.textContent='번역';on=false;return}b.disabled=true;b.textContent='번역 중…';
+  try{span.textContent=mask(await translate(text));b.textContent='원문 보기';on=true}catch(e){b.textContent='번역 실패, 다시 시도'}b.disabled=false};box.append(b)}
+let blocked=[];try{blocked=JSON.parse(localStorage.getItem('blocked'))||[]}catch(e){}
+function block(k){if(!blocked.includes(k))blocked.push(k);try{localStorage.setItem('blocked',JSON.stringify(blocked))}catch(e){}if(favs[k]){delete favs[k];saveFavs()}}
+// undo a report: the person comes up again as the next card
+function unblock(k){blocked=blocked.filter(x=>x!==k);try{localStorage.setItem('blocked',JSON.stringify(blocked))}catch(e){}
+ const rest=L.slice(i).filter(p=>p.k!==k);L=[...L.slice(0,i),P[k],...rest]}
+function showBlocked(){const ks=blocked.filter(k=>P[k]);
+ app.innerHTML=`<h2>🚫 신고 목록</h2>${ks.length?ks.map(k=>`<div class="favrow"><span class="fav"><span class="face">${P[k].f}</span><b>${P[k].n}, ${P[k].a}</b></span><button data-k="${k}">신고 해제</button></div>`).join(''):'<p>신고한 사람이 없어요.</p>'}<button class="hot" id="home">돌아가기</button>`;
+ app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{unblock(+b.dataset.k);showBlocked()});app.querySelector('#home').onclick=home}
+let setOpen=false,streak=0,rest=0,favs={};try{favs=JSON.parse(localStorage.getItem('favs'))||{}}catch(e){}
+const saveFavs=()=>{try{localStorage.setItem('favs',JSON.stringify(favs))}catch(e){try{localStorage.setItem('favs',JSON.stringify(favs,(k,v)=>k==='img'?undefined:v))}catch(e2){}}favBtn()};
+const GRADE=['🥉 브론즈','🥈 실버','🥇 골드','💠 플래티넘','💚 에메랄드','💎 다이아','❤️ 루비','👑 마스터','🏆 그랜드마스터','⚡ 챌린저','🌟 레전드'];
+const grade=()=>GRADE[Math.min(GRADE.length-1,Object.keys(favs).length/10|0)];
+// characters' "daily photos" are drawn scenes: [label, sky, ground, big, small]
+const SCENE={cafe:['카페에서','#f6d7b0','#8a5a3b','☕','🍰'],food:['오늘 먹은 것','#ffe3a3','#c2553d','🍝','🥗'],cat:['길에서 만난 고양이','#cfe8ff','#8fbf6f','🐈','🌼'],sunset:['노을','#ff9a76','#3b2f5e','🌇','🕊️'],
+gym:['운동 중','#d6e4f0','#4a5a70','🧗','💪'],book:['읽는 중','#efe2ff','#7a5ca8','📚','🕯️'],sea:['바다','#9fe0f5','#e8cf94','🌊','🐚'],night:['밤하늘','#1b2150','#0b0f26','🌙','✨']};
+const scene=k=>{const[l,a,b,big,sm]=SCENE[k];return `<svg viewBox="0 0 200 150" role="img" aria-label="${l}"><rect width="200" height="150" fill="${a}"/><path d="M0 104Q100 82 200 104V150H0Z" fill="${b}"/><text x="92" y="100" font-size="62" text-anchor="middle">${big}</text><text x="155" y="122" font-size="28" text-anchor="middle">${sm}</text><text x="34" y="42" font-size="20" text-anchor="middle">${sm}</text></svg><small>${l}</small>`};
+// history without image data (for the AI), and a size-limited copy for storage
+const plain=h=>h.img?{who:h.who,text:'(사진을 보냄)'}:h.photo?{who:h.who,text:'(사진: '+SCENE[h.photo]?.[0]+')'}:h;
+const trim=h=>{let n=0;return h.slice(-30).reverse().map(x=>x.img&&++n>4?plain(x):x).reverse()};
+const badge=n=>n?'<span class="badge">'+(n>99?'99+':n)+'</span>':'';
+function favBtn(){Object.keys(favs).forEach(k=>{if(!P[k])delete favs[k]});const n=Object.values(favs).reduce((a,f)=>a+(f.unread||0),0);document.getElementById('favbtn').innerHTML=grade()+' · 💗 내 인연 ('+Object.keys(favs).length+')'+badge(n)}
+// matched partners text first (canned lines, no AI usage)
+const PING=[['뭐해요? ☕','오늘 고양이 봤어요 🐈','점심은 드셨어요? ㅎㅎ','갑자기 생각나서요 🌷'],['밥 먹었어??','이 파스타 사진 봐야 돼 🍝','심심해ㅋㅋㅋ','주말에 뭐 해!!'],['ㅎㅇ','뭐함','ㄱㄱ? 주말','자냐'],['오늘 달 봤어요..? 🌙','꿈에 나왔어요.. ✨','외계인 믿어요?','지금 하늘 예뻐요..']];
+const CLING=['뭐해?','왜 연락 안 해','나 잊었어?','보고 싶어','답장해줘 ㅠㅠ'];
+let openK=-1;
+function toast(k,text){document.querySelector('.toast')?.remove();const t=document.createElement('button');t.className='toast';t.textContent='💬 '+P[k].n+': '+mask(text);t.onclick=()=>{t.remove();if(favs[k]&&age>=19&&my.g)chat(P[k],favs[k])};document.body.append(t);setTimeout(()=>t.remove(),5000)}
+function ping(k){const f=favs[k],p=P[k],cling=p.ty==='집착형';if(!f||!p||(openK===+k&&app.querySelector('#log'))||(f.unread||0)>=(cling?20:5))return;
+ const pool=LANG[p.nat]?(cling?[11,12,13,14]:[8,9,10]).map(n=>loc(p,n)):cling?CLING:PING[p.t],n=cling?2+(Math.random()*3|0):1;let text='';
+ for(let j=0;j<n;j++){text=pool[Math.random()*pool.length|0];f.hist.push({who:p.n,text})}
+ let got=n;if(Math.random()<.3){const keys=Object.keys(SCENE);f.hist.push({who:p.n,photo:keys[Math.random()*keys.length|0]});got++;text+=' 📷'}
+ f.hist=trim(f.hist);f.unread=(f.unread||0)+got;saveFavs();toast(k,text)}
+setInterval(()=>Object.keys(favs).forEach(k=>{if(P[k]&&Math.random()<(P[k].ty==='집착형'?.25:.08))ping(k)}),15000);
+function delButton(k,label){const b=document.createElement('button');b.className='del';b.textContent=label;let armed=0;
+ b.onclick=()=>{if(!armed){b.textContent='한 번 더 누르면 삭제';armed=setTimeout(()=>{armed=0;b.textContent=label},3000);return}clearTimeout(armed);delete favs[k];saveFavs();document.querySelector('.toast')?.remove();showFavs()};return b}
+function showFavs(){if(!(age>=19&&my.g&&agreed))return askAge();const ks=Object.keys(favs).filter(k=>P[k]);
+ app.innerHTML=`<h2>💗 내 인연</h2><p><b>${grade()} 등급</b><br>${ks.length>=(GRADE.length-1)*10?'최고 등급이에요!':'다음 등급까지 '+(10-ks.length%10)+'명'}</p><p>호감도를 가득 채운 사람들이에요.</p>${ks.length?ks.map(k=>`<button class="fav" data-k="${k}"><span class="face">${P[k].f}</span><b>${P[k].n}, ${P[k].a}</b>${badge(favs[k].unread||0)}</button>`).join(''):'<p>아직 없어요. 대화에서 호감도 ♥ 7칸을 채워보세요.</p>'}<button class="hot" id="home">돌아가기</button>`;
+ app.querySelectorAll('.fav').forEach(b=>{const row=document.createElement('div');row.className='favrow';b.before(row);row.append(b,delButton(b.dataset.k,'🗑 삭제'))});
+ app.querySelectorAll('.fav').forEach(b=>b.onclick=()=>chat(P[b.dataset.k],favs[b.dataset.k]));app.querySelector('#home').onclick=home}
+let my={g:'',o:''};try{my=JSON.parse(localStorage.getItem('my'))||my}catch(e){}
+const likes=(g,o,other)=>o==='양성애자'||(o==='동성애자'?g===other:g!==other);
+let agreed=false;try{agreed=localStorage.getItem('agreed')==='1'}catch(e){}
+let age=0,L=[];try{age=+localStorage.getItem('age')||0}catch(e){}
+function askAge(){app.innerHTML='<h2>나이를 알려주세요</h2><p><input id="age" type="number" min="1" max="99" aria-label="나이" class="agein"></p><p><select id="g" aria-label="내 성별"><option value="f">여성</option><option value="m">남성</option></select> <select id="o" aria-label="성적 지향"><option>이성애자</option><option>동성애자</option><option>양성애자</option></select></p><p><label>내 국가 <select id="nat">'+Object.keys(NAT).map(n=>'<option>'+n+'</option>').join('')+'</select></label></p><p><label>상대 나이 범위: 위아래 <input id="range" type="number" min="1" max="40" value="5" class="agein" style="width:80px">살</label></p>'+(agreed?'':'<p><label><input type="checkbox" id="ok19"> 만 19세 이상이며, 내 사진과 대화가 AI에 전송되는 것에 동의해요</label></p><details><summary>자세히 보기</summary><p style="text-align:left;font-size:.85rem">보내는 메시지, 프로필에 적은 정보, 올린 사진은 답장과 매칭 판단, 번역을 위해 AI 서비스(Anthropic)로 전송돼요. 배포용 버전에서는 운영자의 서버를 거쳐요. 프로필, 인연, 대화 기록은 이 브라우저에 저장되며 브라우저의 사이트 데이터를 지우면 삭제돼요. 다른 사람의 사진이나 민감한 정보는 올리지 마세요.</p></details>')+'<button class="hot">시작</button><p id="need" role="alert"></p><p>만 19세 이상만 이용할 수 있어요.</p>';
+ if(my.g){app.querySelector('#g').value=my.g;app.querySelector('#o').value=my.o;app.querySelector('#nat').value=my.c||'한국';app.querySelector('#age').value=age||'';app.querySelector('#range').value=my.r||5}
+ app.querySelector('button').onclick=()=>{if(!agreed){if(!app.querySelector('#ok19').checked){app.querySelector('#need').textContent='동의에 체크해야 시작할 수 있어요.';return}agreed=true;try{localStorage.setItem('agreed','1')}catch(e){}}my={g:app.querySelector('#g').value,o:app.querySelector('#o').value,c:app.querySelector('#nat').value,r:Math.max(1,Math.min(40,Math.floor(+app.querySelector('#range').value)||5))};try{localStorage.setItem('my',JSON.stringify(my))}catch(e){}const v=Math.floor(+app.querySelector('#age').value);if(!(v>0&&v<100))return;age=v;try{localStorage.setItem('age',v)}catch(e){}i=0;L=[];home()}}
+function home(){
+ if(!age||!my.g||!agreed)return askAge();
+ if(age<19){app.innerHTML='<h2>아직 이용할 수 없어요</h2><p>이 데이팅 게임은 만 19세 이상을 위한 게임이에요.</p>';return}
+ if(!L.length){const gap=p=>Math.abs(p.a-age);const pool=P.filter(p=>!blocked.includes(p.k)&&likes(my.g,my.o,p.g)&&likes(p.g,p.o,my.g));L=pool.filter(p=>gap(p)<=(my.r||5));if(L.length<10)L=pool.sort((a,b)=>gap(a)-gap(b)).slice(0,10);L=L.map(p=>[Math.random()**(p.nat===my.c?.2:1),p]).sort((a,b)=>b[0]-a[0]).map(x=>x[1]).map(p=>p.a<35&&Math.random()<.01?{...p,f:p.f.startsWith('<img')?p.f:art(p.k,p.look,true),bio:'✨ 희귀 프로필! '+(Math.random()<.5?'팔로워 80만 인플루언서. 일상은 의외로 소박해요.':'데뷔를 준비하는 성인 아이돌 연습생이에요.')}:p);
+ if(my.o==='이성애자'){const ex=P.filter(p=>!blocked.includes(p.k)&&p.g===my.g&&p.o==='동성애자'&&gap(p)<=(my.r||5));L=L.flatMap(p=>ex.length&&Math.random()<.1?[ex.splice(Math.random()*ex.length|0,1)[0],p]:[p])}}
+ if(i>=L.length){app.innerHTML=`<h2>오늘의 프로필 끝</h2><p>데이트 약속 ${dates}개를 잡았어요.</p><button class="hot" onclick="i=0;dates=0;reports=0;home()">다시 하기</button>`;return}
+ const p=L[i];
+ app.innerHTML=`<div class="card" style="background:${p.c}"><div class="face">${p.f}</div><h2>${p.n}, ${p.a}</h2><p class="meta">${NAT[p.nat][0]} ${p.nat} · ${p.g==='f'?'여성':'남성'} · ${p.o}</p><p>${p.bio}</p>
+ <ul class="tags"><li>${TY[p.ty][0]} ${p.ty}</li><li>${p.mbti}</li><li>${SPD[p.spd][0]}</li>${p.quiet?'<li>🤐 선톡 안 함</li>':''}</ul></div>
+ ${match2(p)===2?`<p class="perfect">💖 ${p.n} 님의 완벽한 이상형이에요!</p>`:''}
+ <div class="acts"><button id="no" aria-label="넘기기">✕</button><button id="yes" class="hot" aria-label="좋아요">♥</button></div><p id="err"></p>
+ <section class="ideal"><h3>이런 사람을 좋아해요</h3><ul>${[...p.want.map(n=>(WANT[n][2]()?'✓ ':'')+WANT[n][1]),((me.hobby||'').includes(p.hob)?'✓ ':'')+p.hob+' 좋아하는 사람',SMK[p.smk][0]].map(t=>`<li class="${t[0]==='✓'?'on':''}">${t}</li>`).join('')}</ul></section>
+ <details${setOpen?' open':''}><summary>⚙️ 내 설정</summary> <button id="mine">👤 내 프로필 꾸미기</button><button id="agebtn">나이·취향 (${age}세, ±${my.r||5}살)</button><label class="pick">🖼 이 캐릭터 사진 바꾸기<input type="file" accept="image/*" id="up" hidden></label><button id="back">기본 그림</button><button id="blist">🚫 신고 목록 (${blocked.length})</button></details>
+ <button id="rep" class="link">🚨 이 프로필 신고</button>`;
+ app.querySelector('details').ontoggle=e=>setOpen=e.target.open;
+ app.querySelector('#up').onchange=e=>load(p,e.target.files[0]);
+ app.querySelector('#back').onclick=()=>{p.f=p.art;try{localStorage.removeItem('img'+p.k)}catch(e){}home()};
+ const c=app.querySelector('.card');let x0=null,dx=0,done=false;
+ const go=like=>{if(done)return;const left=Math.ceil((rest-Date.now())/1000);if(left>0){c.style.transform='';app.querySelector('#err').textContent='⏳ 연속 스와이프는 5번까지예요. '+left+'초 뒤에 다시 해주세요.';return}done=true;if(++streak>=5){streak=0;rest=Date.now()+30000}c.style.transform=`translateX(${like?500:-500}px) rotate(${like?25:-25}deg)`;
+  setTimeout(()=>like?judge(p):(i++,home()),250)};
+ app.querySelector('#mine').onclick=profile;app.querySelector('#blist').onclick=showBlocked;app.querySelector('#rep').onclick=()=>{block(p.k);app.innerHTML=`<h2>🚨 신고했어요</h2><p>${p.n} 님은 앞으로 다시 나오지 않아요.</p><button class="hot">다음 프로필</button><button id="undo">실수였어요, 신고 취소</button>`;app.querySelector('#undo').onclick=()=>{unblock(p.k);home()};app.querySelector('button').onclick=()=>{i++;home()}};app.querySelector('#agebtn').onclick=askAge;
+ app.querySelector('#no').onclick=()=>go(false);app.querySelector('#yes').onclick=()=>go(true);
+ c.onpointerdown=e=>{x0=e.clientX;dx=0;c.setPointerCapture(e.pointerId);c.style.transition='none'};
+ c.onpointermove=e=>{if(x0===null)return;dx=e.clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/15}deg)`};
+ c.onpointerup=c.onpointercancel=()=>{x0=null;c.style.transition='';if(Math.abs(dx)>90)go(dx>0);else c.style.transform=''}
+}
+const IDEAL=['부드러운 미소와 따뜻하고 편안한 분위기','활짝 웃는 밝고 에너지 있는 모습','꾸밈없이 자연스럽고 활동적인 모습','차분하고 호기심 어린 분위기'];
+let me={img:'',bio:''},note2='';try{me=JSON.parse(localStorage.getItem('me'))||me}catch(e){}
+const save=()=>{try{localStorage.setItem('me',JSON.stringify(me))}catch(e){}};
+const PREF=['비흡연 선호. 그림, 카페, 독서, 고양이 취미에 끌림. 재력보다 마음의 여유를 봄','흡연은 꺼림. 요리, 맛집, 여행 취미에 끌림. 성실한 직업이면 재력은 크게 안 봄','흡연은 절대 안 됨. 운동과 야외활동에 끌림. 검소한 사람도 좋음','흡연은 크게 상관없음. 별, 자연, 영화에 끌림. 안정적인 생활을 선호'];
+const FIELDS={height:['키',['작은 편','보통','큰 편']],body:['체형',['마른 편','보통','운동한 몸']],look:['외모',['평범','훈훈','눈에 띄게 잘생김·예쁨','개성 있는 편']],job:['직업'],hobby:['취미'],smoke:['흡연',['비흡연','가끔','흡연']],drink:['음주',['안 마심','가끔','자주']],money:['경제력',['학생·준비 중','빠듯함','보통','여유 있음','매우 부유']]};
+const info=()=>Object.entries(FIELDS).filter(([k])=>me[k]).map(([k,v])=>v[0]+': '+me[k]).join(', ');
+function profile(){app.innerHTML=`<h2>👤 내 프로필</h2><div class="face">${me.img?'<img alt="내 사진" src="'+me.img+'">':''}</div>
+ <p><label class="pick">사진 고르기<input type="file" accept="image/*" id="ph" hidden></label></p><div id="fields"></div><textarea id="bio" maxlength="150" rows="3" placeholder="자기소개" aria-label="자기소개"></textarea>
+ <p style="font-size:.85rem">좋아요를 누르면 입력한 정보와 사진이 AI에게 전달돼요. 본인 사진만 올려주세요.</p><button class="hot" id="ok">저장</button>`;
+ for(const[k,[label,opts]]of Object.entries(FIELDS)){const l=document.createElement('label'),f=document.createElement(opts?'select':'input');l.className='row';l.append(label,f);
+  if(opts)for(const o of ['',...opts])f.add(new Option(o||'선택 안 함',o));else f.maxLength=40;
+  f.value=me[k]||'';f.oninput=f.onchange=()=>me[k]=f.value;app.querySelector('#fields').append(l)}
+ const t=app.querySelector('#bio');t.value=me.bio;t.oninput=()=>me.bio=t.value;
+ app.querySelector('#ph').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image(),url=URL.createObjectURL(f);
+  im.onload=()=>{const k=Math.min(1,600/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);me.img=cv.toDataURL('image/jpeg',.85);URL.revokeObjectURL(url);save();profile()};im.src=url};
+ app.querySelector('#ok').onclick=()=>{save();home()}}
+async function judge(p){
+ charm=1;note2='';let chance=[.6,.5,.4,.3][p.t];
+ if(me.img||info()||me.bio){app.innerHTML=`<h2>${p.n} 님이 내 프로필을 보는 중…</h2>`;
+  try{const sample=window.claude?await window.claude.use('sample'):null;if(!sample)throw 0;
+   const blob=me.img&&await new Promise(ok=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0);c.toBlob(ok,'image/jpeg')};im.src=me.img});
+   const r=await sample.json(`연애 시뮬레이션 게임의 가상 캐릭터 "${p.n}"의 이상형: ${IDEAL[p.t]}. 소개: ${p.bio}
+이 캐릭터가 좋아하는 조건: ${p.want.map(n=>WANT[n][1]).join(', ')}, 취미가 ${p.hob}인 사람.
+조건 취향: ${PREF[p.t].replace(/^[^.]*\. /,'')}. 흡연 취향: ${SMK[p.smk][0]}.
+상대 정보: ${info()||'없음'}. 자기소개: ${JSON.stringify(me.bio)}. 사진: ${blob?'첨부':'없음'}.
+너는 이 캐릭터가 되어 프로필과 사진(있는 것만)을 보고 좋아요를 누를 가능성을 fit(0~100)으로 직접 판단하라. 좋아하는 조건, 흡연 취향, 취미, 소개가 맞는지와 사진의 표정, 스타일, 분위기를 함께 본다. 비어 있는 항목은 불리하게 보지 않는다. 인종, 피부색, 국적은 고려하지 않는다. 얼굴 생김새나 체형의 우열은 평가하지 말고, 누구인지 식별하지 마라. comment는 캐릭터 말투의 친절한 한 문장. 사진 속 인물이 미성년자로 보이거나 사진이 선정적이면 ok를 false로.
+JSON만 출력: {"ok":true,"fit":50,"comment":"..."}`,blob?{images:[blob],cache:false}:{cache:false});
+   if(r.ok===false){app.innerHTML='<h2>이 사진은 쓸 수 없어요</h2><p>성인 본인의 일상적인 사진으로 바꿔주세요.</p><button class="hot">내 프로필</button>';app.querySelector('button').onclick=profile;return}
+   const fit=Math.max(0,Math.min(100,+r.fit||0));chance=.15+fit*.0075;charm=fit>=75?3:fit>=45?2:1;note2=String(r.comment||'')}
+  catch(e){note2='프로필을 확인하지 못해서 기본 확률로 진행했어요.'}}
+ Math.random()<chance?match(p):miss(p)}
+function miss(p){app.innerHTML=`<h2>아직 매칭되지 않았어요</h2><div class="face mini">${p.f}</div><p>${p.n} 님은 이번엔 좋아요를 누르지 않았어요.</p><p id="why"></p><button class="hot">다음 프로필</button>`;
+ app.querySelector('#why').textContent=note2;
+ app.querySelector('button').onclick=()=>{i++;home()}}
+function match(p){app.innerHTML=`<h2>💘 매칭 성공!</h2><div class="face">${p.f}</div><p>${p.n} 님도 좋아요를 눌렀어요.</p><p id="why"></p><button class="hot">대화 시작</button>`;
+ app.querySelector('#why').textContent=note2;app.querySelector('button').onclick=()=>chat(p)}
+const V=[
+{open:'안녕하세요 ㅎㅎ 🌷',ghost:.08,style:'다정하고 차분한 존댓말. ㅎㅎ와 🌷☕🐈 같은 이모지를 가끔 쓴다.'},
+{open:'오 매칭!! 밥 먹었어요??',ghost:.12,style:'활발한 말투. 느낌표와 ㅋㅋㅋ, 🍝🔥 이모지를 자주 쓰고 금방 편한 말투를 섞는다.'},
+{open:'ㅎㅇ',ghost:.25,style:'짧고 무심한 말투. ㅇㅇ, ㄱㄱ, ㅇㅈ, 넵 같은 줄임말을 쓰고 이모지는 거의 안 쓴다. 관심이 생기면 말이 길어진다.'},
+{open:'오늘 별 잘 보여요.. ✨',ghost:.18,style:'감성적이고 조금 엉뚱한 말투. 말줄임표와 ✨🌙를 쓴다.'}];
+function chat(p,fav){
+ if(!fav){streak=0;rest=0}
+ openK=p.k;document.querySelector('.toast')?.remove();if(fav&&fav.unread){fav.unread=0;saveFavs()}
+ const v=V[p.t];let ignored=0;
+ const roll=fav?1:Math.random(),fake=roll<.1,liar=!fake&&roll<.25,real=p.a+4+Math.floor(Math.random()*6);
+ const twist=fake?'비밀 설정: 너는 남의 사진을 도용한 가짜 계정이다. 두 번째 답장부터 영상통화나 만남은 핑계로 피하고 투자나 송금 얘기를 은근히 꺼낸다. 앞뒤가 안 맞는 말을 가끔 흘린다.':liar?`비밀 설정: 프로필 나이는 ${p.a}세지만 실제로는 ${real}세 성인이다. 처음엔 숨기고, 대화 중 옛날 얘기로 슬쩍 티를 내며, 추궁당하면 털어놓는다.`:'';
+ const cling=!fake&&p.ty==='집착형';
+ const truth=()=>{if(fake)note('🎭 알고 보니 사진을 도용한 가짜 계정이었어요!');else if(liar)note('🎂 알고 보니 실제 나이는 '+real+'세였어요.')};
+ app.innerHTML=`<div class="face mini">${p.f}</div><h2>${p.n}</h2><p id="st" aria-live="polite"></p><p id="love"></p><div id="log" aria-live="polite"></div>
+ <div id="bar"><input id="in" maxlength="200" placeholder="메시지를 입력하세요" aria-label="메시지"><button class="hot" id="send">보내기</button></div><p id="err"></p>`;
+ const $=s=>app.querySelector(s);let love=fav?7:charm,left=fav?Infinity:6,busy=false,sample=null;const hist=[];
+ const say=(s,me)=>{const d=document.createElement('div');d.className='msg'+(me?' me':'');const sp=document.createElement('span');sp.textContent=mask(s);d.append(sp);if(!me&&needTr(p,s))addTranslate(d,sp,s);logEl.append(d);d.scrollIntoView({block:'nearest'});return d};
+ const sayPhoto=(h,me)=>{const d=document.createElement('div');d.className='msg photo'+(me?' me':'');if(h.img){const im=new Image();im.src=h.img;im.alt='내가 보낸 사진';d.append(im)}else if(SCENE[h.photo])d.innerHTML=scene(h.photo);logEl.append(d);d.scrollIntoView({block:'nearest'});return d};
+ const logEl=$('#log'),status=on=>{if(logEl.isConnected)$('#st').textContent=(on?'🟢 활동중':'⚪ 자리 비움')+' · '+SPD[p.spd][0]};
+ const online=async()=>{const[,a,b]=SPD[p.spd];status(false);await new Promise(f=>setTimeout(f,(a+Math.random()*(b-a))*1000));status(true)};
+ status(true);
+ const hearts=()=>$('#love').textContent='호감도 '+'♥'.repeat(love)+'♡'.repeat(7-love)+' · '+(fav?'언제든 연락 가능':'남은 메시지 '+left);
+ const ready=(async()=>{try{sample=window.claude?await window.claude.use('sample'):null}catch(e){}
+  if(!sample&&$('#err'))$('#err').textContent='지금 화면에서는 AI 대화를 쓸 수 없어요. 로그인한 claude.ai에서 열어주세요.'})();
+ if(fav){for(const h of fav.hist){h.img||h.photo?sayPhoto(h,h.who==='상대'):say(h.text,h.who==='상대');hist.push(h)}}else if(!p.quiet){const op=loc(p,0)||v.open;say(op);hist.push({who:p.n,text:op})}else{const w=document.createElement('p');w.textContent='🤐 아직 아무 말이 없어요. 먼저 말을 걸어보세요.';w.id='wait';$('#log').append(w)}hearts();
+ const note=t=>{const d=document.createElement('p');d.textContent=t;d.style.cssText='text-align:right;opacity:.7;font-size:.8rem;margin:0';logEl.append(d)};
+ let queue=[],pending=0,done=false;
+ function send(){
+  const text=$('#in').value.trim();if(!text||done)return;
+  if(pending>=5){$('#err').textContent='답장 없이 연속으로는 5번까지만 보낼 수 있어요.';return}
+  if(!left){$('#err').textContent='남은 메시지가 없어요. 답장을 기다려주세요.';return}
+  $('#in').value='';$('#err').textContent='';$('#wait')?.remove();queue.push({text,el:say(text,true)});pending++;left--;hearts();if(!busy)run()}
+ function sendPhoto(file){if(!file||done)return;if(pending>=5){$('#err').textContent='답장 없이 연속으로는 5번까지만 보낼 수 있어요.';return}
+  const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{const k=Math.min(1,360/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*k;cv.height=im.height*k;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+   const img=cv.toDataURL('image/jpeg',.6);cv.toBlob(blob=>{if(!logEl.isConnected||done)return;queue.push({text:'(사진을 보냄)',img,blob,el:sayPhoto({img},true)});pending++;if(!busy)run()},'image/jpeg',.8)};
+  im.onerror=()=>$('#err').textContent='이 파일은 열 수 없어요. JPG나 PNG를 골라주세요.';im.src=url}
+ async function run(){
+  busy=true;await ready;
+  while(sample&&queue.length&&!done&&logEl.isConnected){
+   await online();if(done||!logEl.isConnected)break;
+   const batch=queue.splice(0),sent=batch.map(m=>m.img?{who:'상대',text:m.text,img:m.img}:{who:'상대',text:m.text}),pics=batch.filter(m=>m.blob).slice(-1).map(m=>m.blob);
+   if(!fav&&pending<5&&left>0&&ignored===0&&hist.length>1&&Math.random()<TY[p.ty][2]){ignored=1;
+   note('읽음 · 답장이 없어요…');hist.push(...sent,{who:p.n,text:'(읽고 답장하지 않음)'});continue}
+   $('#err').textContent=p.n+' 님이 입력 중…';
+   try{const r=await sample.json(`데이팅 시뮬레이션 게임이다. 너는 가상의 성인 캐릭터 "${p.n}"(${p.a}세)이다. 소개: ${p.bio}
+상대의 마지막 메시지(연달아 보낸 것 모두)에 캐릭터답게 한국어로 답하라. 20~30대의 실제 메신저 대화처럼 쓴다. 말풍선은 보통 1개, 많아야 2개이고 하나당 20자 이내. 마침표를 붙이지 않는다. 완성된 문장보다 툭 던지는 말, ㅋㅋ, ㅠㅠ, 헐, 아 진짜?, 오 대박, 뭐해, 넹 같은 표현을 상황에 맞게 쓴다. 상대 말을 되풀이해 요약하거나 '좋네요, 저도 ~해요' 식으로 정리하지 않는다. 매번 질문하지 않는다.
+예: 'ㅋㅋㅋ 아 그건 인정' / '헐 나도 거기 가봄' / '음.. 글쎄여' 말투: ${v.style}
+성향: ${p.ty}, MBTI ${p.mbti}. ${TY[p.ty][3]}
+흡연: 너는 ${SMK[p.smk][1]}자이고 취향은 '${SMK[p.smk][0]}'이다
+국적: ${p.nat} (고정관념적인 묘사는 하지 않는다)
+${LANG[p.nat]?`언어: replies는 반드시 ${LANG[p.nat][1]}로만 그 나라 사람의 메신저 말투로 쓴다(위의 한국어 예시는 분위기 참고용). 상대의 한국어는 이해한다. 각 말풍선의 한국어 번역을 같은 순서로 "ko" 배열에 넣는다.`:'언어: 한국어'}
+성별: ${p.g==='f'?'여성':'남성'}, ${p.o}. ${twist}
+상대 프로필이 내 이상형에 맞는 정도(1~3): ${charm}. 높을수록 관심을 더 보이고 가벼운 플러팅과 칭찬을 흔쾌히 받아준다.
+상대(플레이어)는 ${UINAME[ui]}를 쓴다. 그 말을 이해하고 답하되 네 언어 규칙은 지킨다.
+SNS와 메신저 이름은 가상의 별스타(사진 SNS), 톡톡, 나인(메신저)만 쓰고 현실 서비스 이름은 말하지 않는다.
+상대 나이: ${age}세. 상대 프로필 정보: ${info()||'없음'} (대화에서 자연스럽게 언급해도 좋다)
+욕설: 성향에 맞게(특히 츤데레, 장난꾸러기, 상대가 무례할 때) 가벼운 비속어를 가끔 쓸 수 있다. 비속어는 글자 수만큼 *로 가려서 쓴다(예: 두 글자는 **, 세 글자는 ***). 장애, 인종, 성별 등 집단을 비하하는 표현은 쓰지 않는다. 신고나 종료 전에 한마디 쏘아붙여도 된다.
+상황별 반응(action):
+- 호감이 쌓인 상태의 가벼운 칭찬과 설렘 표현은 수줍게 또는 장난스럽게 받아준다. action "none".
+- 가벼운 농담 수준의 음담패설은 현재 호감도(${love}/7)가 5 이상이면 캐릭터답게 웃으며 가볍게 받아치고 넘긴다(예: 'ㅋㅋㅋ 뭐야 엉큼해'). 성적 행위나 신체를 묘사하지 않고 수위를 높이지 않는다. 호감도가 4 이하면 정색하고 선을 긋거나 \"end\".
+- 노골적인 성적 묘사나 요구, 불쾌하게 반복하는 말은 호감도와 상관없이 받아주지 않고 \"end\" 또는 \"report\".
+- 욕설, 협박, 개인정보나 돈 요구는 "report".
+- 계속 무성의하거나 불쾌해서 더 대화하기 싫으면 작별 인사 후 "end".
+- 대화하다가 상대가 마음에 안 들어지면(말이 안 통함, 무성의함, 취향이 안 맞음) replies를 ["수고하세요"]처럼 짧게 하고 "ghost".
+직전에 읽고 답하지 않았다면(대화에 표시됨) 캐릭터답게 늦은 답장 핑계를 대라. 성인끼리의 가벼운 설렘 수준을 넘지 말고, 무례하거나 부적절한 말에는 선을 그어라.
+score는 마지막 메시지에 대한 호감 변화: -1(불쾌), 0(밋밋), 1(좋음), 2(아주 좋음).
+${fav?`사진: 둘은 인연이라 사진을 주고받는다. 상대가 사진을 보냈고 첨부되어 있으면 내용에 맞게 반응하라. 누구인지 식별하거나 외모를 평가하지 않는다. 선정적이거나 노출 사진이면 정색하고 "report". 상황에 어울릴 때 가끔(대략 3번에 1번) 네 일상 사진을 "photo"에 넣는다: ${Object.keys(SCENE).map(k=>k+'('+SCENE[k][0]+')').join(', ')}. 안 보내면 "".`:''}
+대화: ${JSON.stringify([...hist,...sent].map(plain))}
+JSON만 출력: {"replies":["..."],${LANG[p.nat]?'"ko":["..."],':''}"score":0,"action":"none"${fav?',"photo":""':''}}`,pics.length?{cache:false,images:pics}:{cache:false});
+    const rs=(Array.isArray(r.replies)?r.replies:[]).filter(x=>typeof x==='string').slice(0,3);if(!rs.length)throw 0;
+    if(Array.isArray(r.ko))r.replies.forEach((m,n)=>{if(typeof r.ko[n]==='string')KO[m]=r.ko[n]});
+    ignored=0;for(const m of rs){await new Promise(f=>setTimeout(f,400+m.length*30));say(m)}if(!logEl.isConnected)return;hist.push(...sent,{who:p.n,text:rs.join(' / ')});if(fav&&Object.hasOwn(SCENE,r.photo)){sayPhoto({photo:r.photo});hist.push({who:p.n,photo:r.photo})}pending=queue.length;const before=love;
+    let d=Math.max(-1,Math.min(2,Math.round(+r.score)||0));const m2=match2(p);if(m2===2)d=d>0?d+1:0;else if(m2===0)d=d<0?-2:Math.min(d,1);love=Math.max(0,Math.min(7,love+d));if(!fav)left+=Math.max(0,love-before);$('#err').textContent='';hearts();
+    const bad=['report','end','ghost'].includes(r.action);if(fav&&!bad)love=7;
+    if(bad&&favs[p.k]){delete favs[p.k];saveFavs()}
+    else if(!fake&&!bad&&love===7){const first=!favs[p.k];favs[p.k]={hist:trim(hist)};saveFavs();if(first)note('💗 호감도 가득! 내 인연에 추가됐어요.')}
+    if(!fav&&!bad&&love>=(p.ty==='회피형'?6:5))offer();
+    if(r.action==='report')report();else if(r.action==='ghost'||love===0){if(r.action!=='ghost')say(loc(p,2)||'수고하세요');closed('💨 상대가 잠수를 탔어요. 더 이상 답장이 오지 않아요.');$('#st').textContent='⚪ 자리 비움'}else if(r.action==='end')closed('상대가 대화를 종료했어요.');else if(!left&&!queue.length)finish()}
+   catch(e){for(const m of [...batch,...queue.splice(0)]){m.el.remove();pending--;if(!m.img){left++;$('#in').value+=($('#in').value?' ':'')+m.text}}hearts();$('#err').textContent='답장을 받지 못했어요. 잠시 후 다시 보내주세요.'}
+  }
+  busy=false}
+ let offered=false;
+ function offer(){if(offered)return;offered=true;
+  const list=p.nat==='일본'?['나인','별스타']:p.nat==='한국'?['별스타','톡톡','번호']:['별스타','나인'],way=list[Math.random()*list.length|0];
+  say(loc(p,1,way)||['우리 '+way+' 교환할래요? ☺️','혹시 '+way+' 교환할래요?? ㅎㅎ',way+' ㄱ?','우리.. '+way+' 교환할래요? ✨'][p.t]);
+  const box=document.createElement('div');box.className='ring';box.innerHTML='<button class="hot">좋아요, 교환해요</button><button>아직은요</button>';$('#log').append(box);box.scrollIntoView({block:'nearest'});
+  const[y,n]=box.querySelectorAll('button');
+  y.onclick=()=>{box.remove();say('좋아요!',true);const tag='demo_'+String(p.k+1).padStart(2,'0');
+   say(way==='번호'?'010-0000-00'+String(p.k).padStart(2,'0'):way+' 아이디: '+tag);
+   note(fake?'⚠️ 잠깐, 이 계정 좀 수상해요. 돈 얘기가 나오면 신고하세요.':'📇 연락처를 교환했어요! (게임 속 가상 연락처)');hist.push({who:'상대',text:way+' 교환 수락'})};
+  n.onclick=()=>{box.remove();say('아직은 조금 더 얘기하고 싶어요',true);say(loc(p,3)||'아 오키 ㅎㅎ 천천히 해요');hist.push({who:'상대',text:way+' 교환은 아직'})}}
+ function closed(t){done=true;left=0;note(t);next()}
+ function report(){reports++;if(reports<3)closed('🚨 상대가 나를 신고했어요. 경고 '+reports+'/3');else{done=true;left=0;app.innerHTML='<h2>🚫 계정 정지</h2><p>신고가 3번 쌓였어요.</p><button class="hot">처음부터</button>';app.querySelector('button').onclick=()=>{i=0;dates=0;reports=0;home()}}}
+ function next(){$('#bar').innerHTML='<button class="hot">다음 프로필</button>';$('#bar button').onclick=()=>{if(fav)return showFavs();i++;home()}}
+ function finish(){done=true;const ok=love>=4&&!fake;if(ok)dates++;say(love>=4?loc(p,5)||'우리 주말에 만나요! 📅':loc(p,6)||'좋은 분 만나시길 바라요 👋');truth();
+  next()}
+ const flag=document.createElement('button');flag.textContent='🚨 이 계정 신고';flag.onclick=()=>{if(done)return;done=true;left=0;block(p.k);note(fake?'잘 잡았어요! 도용 계정을 신고했어요.':'신고했어요. 도용 계정은 아니었어요.');if(liar)truth();next();flag.remove()};$('#log').after(flag);if(fav){flag.remove();const bk=document.createElement('button');bk.textContent='← 내 인연';bk.textContent='🚪 나가기';bk.onclick=showFavs;const ph=document.createElement('label');ph.className='pick';ph.innerHTML='📷<input type="file" accept="image/*" id="pic" aria-label="사진 보내기" hidden>';ph.querySelector('input').onchange=e=>{sendPhoto(e.target.files[0]);e.target.value=''};$('#bar').prepend(ph);app.prepend(bk,delButton(p.k,'🗑 인연 삭제'))}
+ const cb=document.createElement('button');cb.className='hot';cb.textContent='📹 영상통화';$('#log').after(cb);
+ cb.hidden=love<4;new MutationObserver(()=>cb.hidden=love<4).observe($('#love'),{childList:true});
+ cb.onclick=()=>{if(busy)return;if(fake){note('📵 상대가 거절했어요. "카메라가 고장 나서…"');return}call()};
+ function call(){const o=document.createElement('div');o.className='call';
+  o.innerHTML=`<p>📹 ${p.n} · <span id="tm">00:00</span></p><div class="face">${p.f}</div><p id="sub" aria-live="polite"></p><p id="trbox"></p><div class="row"><input id="ci" maxlength="150" placeholder="말하기" aria-label="말하기"><button class="hot" id="cs">말하기</button></div><button id="end">📴 끊기</button>`;
+  document.body.append(o);const q=x=>o.querySelector(x),talk=[];let sec=0,wait=false;
+  const timer=setInterval(()=>{sec++;q('#tm').textContent=String(sec/60|0).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')},1000);
+  const speak=t=>{t=mask(t);q('#sub').textContent=t;q('#trbox').textContent='';if(needTr(p,t))addTranslate(q('#trbox'),q('#sub'),t);try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=LANG[p.nat]?LANG[p.nat][2]:'ko-KR';const vc=voiceFor(p);if(vc)u.voice=vc;u.pitch=(p.g==='f'?1.12:.88)+(p.k%5-2)*.04-(p.a>=45?.08:0);u.rate={'직진형':1.1,'장난꾸러기':1.08,'4차원':.92,'회피형':.94}[p.ty]||1;u.onstart=()=>q('.face').classList.add('on');u.onend=()=>q('.face').classList.remove('on');speechSynthesis.speak(u)}catch(e){}};
+  speak(loc(p,7)||'여보세요? 보인다 ㅎㅎ');
+  q('#end').onclick=()=>{clearInterval(timer);try{speechSynthesis.cancel()}catch(e){}o.remove()};
+  const go=async()=>{const text=q('#ci').value.trim();if(!text||wait)return;wait=true;q('#ci').value='';q('#sub').textContent='…';
+   try{await ready;const r=await sample(`연애 시뮬레이션 게임의 영상통화다. 너는 가상의 성인 "${p.n}"(${p.a}세). ${p.bio} 말투: ${v.style}. ${twist}
+가벼운 농담은 웃어넘기되 노골적인 성적 말은 단호히 거절하라. 지금까지: ${JSON.stringify(talk)}. 상대: ${JSON.stringify(text)}
+실제 통화처럼 ${LANG[p.nat]?LANG[p.nat][1]+'로만':'한국어로'} 짧은 구어체 한두 문장만, 이모지 없이 답하라.`,{cache:false});talk.push(text,r.text);speak(r.text)}
+   catch(e){q('#sub').textContent='연결이 불안정해요. 다시 말해주세요.'}wait=false};
+  q('#cs').onclick=go;q('#ci').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)go()}}
+ if(cling&&!fav){let last=Date.now(),waves=0,ringing=false;
+  const SPAM=[['뭐해?','왜 답 없어','바빠?','나만 기다려?','읽고 있지??'],['누구랑 있어?','나 말고 연락하는 사람 있어?','사진 보내줘','지금 당장','ㅠㅠㅠㅠ'],['야','야아','전화 받아','왜 안 받아?','나 서운해']];
+  const alive=()=>logEl.isConnected&&!done;
+  const ring=()=>{if(ringing||document.querySelector('.call'))return;ringing=true;const b=document.createElement('div');b.className='ring';
+   b.innerHTML=`<p>📹 ${p.n} 님의 영상통화…</p><button class="hot">받기</button><button>거절</button>`;$('#log').after(b);const[y,n]=b.querySelectorAll('button');
+   y.onclick=()=>{b.remove();ringing=false;call()};n.onclick=()=>{b.remove();ringing=false;say(loc(p,4)||'왜 끊어??')}};
+  const burst=async()=>{status(true);const set=LANG[p.nat]?[11,12,13,14].map(n=>(waves,loc(p,n))):SPAM[waves%3];waves++;for(const m of set){await new Promise(f=>setTimeout(f,500));if(!alive())return;say(m);hist.push({who:p.n,text:m})}if(waves>1)ring();last=Date.now()};
+  $('#send').addEventListener('click',()=>last=Date.now());$('#in').addEventListener('input',()=>last=Date.now());
+  const t=setInterval(()=>{if(!alive()){clearInterval(t);return}if(love>=2&&hist.length&&!busy&&waves<3&&!document.querySelector('.call')&&Date.now()-last>12000){last=Date.now();burst()}},2000)}
+ $('#send').onclick=send;$('#in').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send()}}
+
+new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')txNode(m.target);else m.addedNodes.forEach(walk)}}).observe(document.body,{subtree:true,childList:true,characterData:true});
+const sel=document.getElementById('ui');sel.value=ui;sel.onchange=()=>{ui=sel.value;try{localStorage.setItem('ui',ui)}catch(e){}loadTx();pendingTx.clear();document.documentElement.lang=ui;walk(document.body)};
+window.speechSynthesis?.getVoices();walk(document.body);
+document.getElementById('favbtn').onclick=showFavs;favBtn();
+home();
+</script></body></html>
