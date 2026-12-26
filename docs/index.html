@@ -354,7 +354,7 @@ add('cafe',/카페|커피|라떼|아메리카노|차 한|버블티/,1,`
 커피 취향이 어떻게 돼요?|커피 취향 뭐야?`,`
 오 센스 있다|오 센스 있네
 거기 같이 가요|거기 같이 가자`);
-add('drink',/술|맥주|소주|와인|하이볼|막걸리|한잔/,0,`
+add('drink',/(?<![미기수예마])술|맥주|소주|와인|하이볼|막걸리|한잔/,0,`
 가볍게 한 잔은 좋아해요|가볍게 한 잔은 좋아
 주량은 비밀이에요|주량은 비밀
 저는 하이볼파예요|난 하이볼파
@@ -397,7 +397,7 @@ hobby('music',/음악|노래|밴드|콘서트|페스티벌|플레이리스트|�
 hobby('swim',/수영|서핑|스쿠버/,'수영','물속에 있으면 생각이 비워져요|물속에 있으면 생각이 비워짐','바다 수영도 해요?|바다 수영도 해?');
 hobby('photo',/사진 찍|카메라|필름|출사/,'사진','하늘 사진 모으는 중이에요|하늘 사진 모으는 중','주로 뭘 찍어요?|주로 뭐 찍어?');
 hobby('bike',/자전거|라이딩|따릉이/,'자전거','바람 맞으면서 타면 시원해요|바람 맞으면서 타면 시원함','어디까지 타봤어요?|어디까지 타봤어?');
-add('pet',/고양이|강아지|댕댕|냥|반려|햄스터/,1,`
+add('pet',/고양이|강아지|댕댕|(?<!그)냥(?!냥)|반려|햄스터/,1,`
 동물 너무 귀여워요|동물 너무 귀여워
 지나가는 강아지만 보면 멈춰요|지나가는 강아지 보면 멈춤
 저는 고양이파인데 강아지도 좋아요|난 고양이파인데 강아지도 좋아
@@ -415,7 +415,7 @@ add('weather',/날씨|비 와|비 오|눈 와|눈 오|덥|춥|더워|추워|장�
 거기 날씨는 어때요?|거기 날씨 어때?`,`
 감기 조심해요|감기 조심해
 저도 그 계절 좋아요|나도 그 계절 좋아`);
-add('work',/회사|일(이|하|해|했|끝|중)|퇴근|출근|야근|직장|알바|상사|업무|과제|시험|학원|대학/,1,`
+add('work',/회사|(?<![내생매휴종])일(이|하|해|했|끝|중)|퇴근|출근|야근|직장|알바|상사|업무|과제|시험|학원|대학/,1,`
 아 그거 진짜 힘들죠|아 그거 진짜 힘들지
 저도 오늘 일에 치였어요|나도 오늘 일에 치였어
 퇴근이 제일 좋은 단어예요|퇴근이 최고의 단어
@@ -472,7 +472,7 @@ add('morning',/좋은 아침|굿모닝|일어났/,1,`
 아침부터 연락 오니까 좋네요|아침부터 연락 오니까 좋네`,`
 잘 잤어요?|잘 잤어?`,`
 오늘도 화이팅이에요|오늘도 화이팅`);
-add('sad',/힘들|우울|속상|슬퍼|짜증|스트레스|피곤|지쳐|외로|아파|울었|망했/,1,`
+add('sad',/힘들|우울|속상|슬퍼|짜증|스트레스|피곤|지쳐|외로|아파|울었|망했|싸웠|싸움|혼났|다쳤|잃어|실패|떨어졌/,1,`
 아이고 무슨 일이에요|헐 무슨 일이야
 많이 지쳤겠다|많이 지쳤겠다
 그럴 때 있죠 진짜|그럴 때 있지 진짜
@@ -575,6 +575,44 @@ add('greet',/안녕|하이|헬로|ㅎㅇ|반가|hello|^hi\b/i,1,`
 저 왜 좋아요 눌렀어요?|나 왜 좋아요 눌렀어?
 밥은 먹었어요?|밥은 먹었어?`,`
 ㅎㅎ 좋다|ㅎㅎ 좋다`);
+add('hobbyq',/취미|뭐\s?좋아(해|하)|좋아하는 (거|게|것)|관심사|요즘 빠진/,1,`
+저 요즘 {like}에 빠졌어요|나 요즘 {like}에 빠졌어
+{like} 좋아해요 시간 가는 줄 몰라요|{like} 좋아해 시간 가는 줄 모름
+요즘은 {like}{이랑} {hob}이요|요즘은 {like}{이랑} {hob}`,`
+그쪽은 뭐 좋아해요?|너는 뭐 좋아해?
+취미가 뭐예요?|취미 뭐야?`,`
+오 그거 좋아하는구나|오 그거 좋아하는구나
+나중에 같이 해요|나중에 같이 하자`);
+add('past',/(어제|오늘|아까|지난 주말).{0,6}(뭐 ?했|뭐했|어땠|뭐 함)|하루 어땠/,1,`
+별일은 없었고 {like} 좀 했어요|별일 없었고 {like} 좀 함
+일하고 와서 이제 쉬는 중이에요|일하고 와서 이제 쉬는 중
+집에서 조용히 보냈어요|집에서 조용히 보냄
+친구 잠깐 만나고 왔어요|친구 잠깐 만나고 옴`,`
+그쪽은요?|너는?`,`
+오 알차게 보냈네요|오 알차게 보냈네`);
+add('plan',/(오늘|내일|이따|주말).{0,6}(뭐 ?할|뭐해|뭐 해|계획|약속)/,1,`
+아직 딱히 없어요|아직 딱히 없어
+{like} 하려고 생각 중이에요|{like} 하려고 생각 중
+푹 쉬는 게 계획이에요|푹 쉬는 게 계획`,`
+그쪽은 계획 있어요?|너는 계획 있어?`,`
+좋네요 재밌게 보내요|좋네 재밌게 보내`);
+add('why',/^(왜|왜요|왜\?+|어째서)[\s?~.]*$/,0,`
+그냥 그런 기분이었어요 ㅎㅎ|그냥 그런 기분이었어 ㅎㅎ
+말하자면 길어요 ㅋㅋ|말하자면 길어 ㅋㅋ
+딱히 큰 이유는 없어요|딱히 큰 이유는 없어`);
+add('really',/^(진짜|정말|리얼|헐|대박)[\s?!~.ㅋㅎ요]*$/,0,`
+진짜예요 ㅎㅎ|진짜야 ㅎㅎ
+네 진짜로요|응 진짜로
+거짓말 안 해요|거짓말 안 해`);
+add('oh',/^(아하|오+|아+|그렇구나|그렇군|그쿠나|ㅇㅎ)[\s!~.ㅋㅎ요]*$/,0,`
+ㅎㅎ 네|ㅎㅎ 응
+그렇다니까요|그렇다니까
+ㅎㅎ|ㅎㅎ`,`
+그쪽 얘기도 해줘요|네 얘기도 해줘`);
+add('height',/키\s?(가\s?)?(몇|얼마|커|크)/,0,`
+키는 만나서 확인해요 ㅎㅎ|키는 만나서 확인해 ㅎㅎ
+평균 정도예요|평균 정도야`,`
+키 중요하게 봐요?|키 중요하게 봐?`);
 // 성격별
 const TY={
 '안정형':{r:L(`차분하게 얘기하니까 좋아요|차분하게 얘기하니까 좋다
@@ -721,7 +759,7 @@ const jobOf=p=>p.bio.split('.')[0].slice(0,20);
 // 받침에 따라 조사 고르기
 const bat=w=>{const c=w.charCodeAt(w.length-1)-44032;return c>=0&&c<11172&&c%28>0};
 function fill(s,p,x={}){const v={n:p.n,a:p.a,job:jobOf(p),like:likeOf(p),mbti:p.mbti,nat:p.nat,...x};
- return s.replace(/\{(\w+)\}\{(이에요|이야|이라고 해요)\}/g,(_,k,e)=>{const w=String(v[k]),b=bat(w)||/[BCDFGHJKLMNPQRSTVWXZ]$/i.test(w)&&k!=='mbti';return w+(b?e:{'이에요':'예요','이야':'야','이라고 해요':'라고 해요'}[e])}).replace(/\{(\w+)\}/g,(_,k)=>v[k]??'')}
+ return s.replace(/\{(\w+)\}\{(이에요|이야|이라고 해요|이랑)\}/g,(_,k,e)=>{const w=String(v[k]),b=bat(w)||/[BCDFGHJKLMNPQRSTVWXZ]$/i.test(w)&&k!=='mbti';return w+(b?e:{'이에요':'예요','이야':'야','이라고 해요':'라고 해요','이랑':'랑'}[e])}).replace(/\{(\w+)\}/g,(_,k)=>v[k]??'')}
 // 말투: 0 다정한 존댓말, 1 활발, 2 짧은 반말, 3 감성
 function deco(s,p,love){const t=p.t;
  if(t===0&&chance(.3))s+=' '+R(['ㅎㅎ','🌷','☕','🐈','😊']);
@@ -738,7 +776,7 @@ const special={
  ideal:(p,w)=>`저는 ${w.map(n=>WANT[n][1]).join(', ')} 좋아해요 그리고 ${p.hob} 좋아하면 더 좋고|난 ${w.map(n=>WANT[n][1]).join(', ')} 좋아함 ${p.hob}까지 좋아하면 최고`,
  meet:(p,w,love)=>love>=5?'좋아요 저도 만나보고 싶었어요|좋아 나도 보고 싶었어':love>=3?'음 조금만 더 얘기하고 정해요 근데 싫진 않아요|좀 더 얘기하고 정하자 싫진 않아':'아직은 조금 빠른 것 같아요|아직은 좀 빠른 듯'};
 function match(text){const hits=Object.values(T).filter(x=>x.re.test(text));
- const order=['bot','ideal','job','who','age','where','mbti','contact','smoke','meet','flirt','looks','sad','happy'];
+ const order=['bot','ideal','past','plan','hobbyq','height','job','who','age','where','mbti','contact','smoke','meet','flirt','looks','sad','happy'];
  hits.sort((a,b)=>((order.indexOf(a.id)+1)||99)-((order.indexOf(b.id)+1)||99));return hits}
 const kwOf=t=>{const w=t.replace(/[^가-힣a-zA-Z0-9 ]/g,' ').split(/\s+/).filter(x=>x.length>1&&!/^(그냥|나는|저는|약간|진짜|완전|그거|이거|요즘|오늘|좀|너는|근데)$/.test(x))[0];
  if(!w)return null;const k=w.replace(/(이에요|예요|이야|해요|했어|해|요|은|는|이|가|을|를|야)$/,'');return k.length>1&&k.length<8&&!/(했|었|았|겠|같|싶|있|없)$/.test(k)?k:null};
@@ -755,7 +793,6 @@ function chat({p,texts,photos,love,fav,hist,fake,liar,real,mem}){
  if(DIRTY.test(all))return say(R(['그런 얘기는 불편해요 그만할게요|선 넘네 그만하자','이건 아닌 것 같아요 신고할게요|와 진짜 별로다 신고할게']),-1,chance(.5)?'end':'report');
  if(INNU.test(all)){if(love>=5){const x=R(['ㅋㅋㅋ 뭐예요 응큼해|ㅋㅋㅋ 뭐야 엉큼해','어머 진도가 너무 빠른데요 😳|야 진도 너무 빠르다 😳','그건 좀 더 친해지고요 ㅎㅎ|그건 더 친해지고 ㅎㅎ']);return say(x,0)}mem.bad=(mem.bad||0)+1;return say(mem.bad>1?'계속 그러시면 그만할게요|계속 그러면 그만할래':'그런 농담은 아직 좀 그래요|그런 농담은 좀 그래',-1,mem.bad>1?'end':'none')}
  // 기억
- let m=all.match(/(?:나|저)(?:는|도)?\s+([가-힣a-zA-Z]{2,8})(?:를|을)?\s*좋아/);if(m&&!/너|그쪽|당신|너무|진짜|완전/.test(m[1]))mem.like=m[1].replace(/(를|을)$/,'');
  mem.n=(mem.n||0)+1;const same=all===mem.prev;mem.prev=all;
  let replies=[],score=0,action='none',topic=null,ask=null;
  const hits=match(last).length?match(last):match(all);
@@ -766,35 +803,38 @@ function chat({p,texts,photos,love,fav,hist,fake,liar,real,mem}){
 저도 하나 보내야 할 것 같은데|나도 하나 보내야 할 듯`),p));replies[0]=pickS(replies[0]);score=1}
  else if(same){replies.push(pickS(R(L(`그 말 아까도 했어요 ㅋㅋ|그거 아까도 말했잖아 ㅋㅋ
 복붙이에요?|복붙이야?`))));score=-1}
+ else if(/^(응|웅|네|넹|아니|ㅇㅇ|ㄴㄴ)\s+\S/.test(last)&&!/[?？]/.test(last)){replies.push(pickS(pick(L(`아 그랬구나|아 그랬구나
+오 그렇군요|오 그렇구나
+ㅎㅎ 알겠어요|ㅎㅎ 알겠어`),p)));mem.asked=null}
  else if(hits.length){const h=hits[0];topic=h;
   const mine=h.id===MINE[likeOf(p)]||h.id===MINE[p.hob];
   let pool=mine&&h.m.length&&chance(.75)?h.m:h.r,line=pick(pool,p);
   if(line[0].startsWith('@'))line=special[line[0].slice(1)](p,p.want,love).split('|');
+  if(/좋아(해|하|함)/.test(last)&&/[?？]|좋아하(세요|니|냐)/.test(last)&&!/^(나|저|난|전)(는|도)?\s/.test(last)&&(HOBID.includes(h.id)||['food','cafe','drink','pet'].includes(h.id)))line=R(mine?L(`네 완전 좋아해요|응 완전 좋아해
+당연하죠 제 최애예요|당연하지 내 최애야`):L(`좋아하는 편이에요|좋아하는 편이야
+네 가끔 즐겨요|응 가끔 즐겨
+아주 잘 알진 못해도 좋아해요|잘은 몰라도 좋아해`));
+  // 내가 물어본 것에 대한 대답이면 맞장구
+  if(mem.asked===h.id&&h.a.length&&!/[?？]/.test(last))line=pick(h.a,p);
   replies.push(fill(pickS(line),p));score=h.s+(mine?1:0);
-  if(hits[1]&&!['meet','flirt','ideal'].includes(h.id)&&hits[1].r[0][0][0]!=='@'&&chance(.25))replies.push(fill(pickS(pick(hits[1].r,p)),p));
-  else if(h.q.length&&chance(p.ty==='회피형'?.12:p.ty==='직진형'?.6:.45)){ask=pickS(pick(h.q,p));mem.asked=h.id}}
- else if(/[?？]\s*$|(어때|있어|해|야|니|까|요)\?/.test(last)){replies.push(pickS(pick(L(`음 글쎄요 생각해본 적 없어요|음 글쎄 생각 안 해봄
-저는 좋은 편이에요|난 좋은 편
-그건 상황 따라 다른 것 같아요|그건 그때그때 다른 듯
-비밀이에요 ㅎㅎ|비밀 ㅎㅎ
-어렵다.. 그쪽은요?|어렵다.. 너는?
-완전 그렇죠|완전 그렇지
-아마 그럴걸요|아마 그럴걸`),p)));score=1}
- else{const asked=mem.asked&&T[mem.asked],kw=kwOf(last);
-  if(asked&&asked.a.length&&kw&&asked.id!=='who'){replies.push(pickS(pick(asked.a,p)));score=1;if(kw&&chance(.35))replies.unshift(fill(pickS(pick(FB.ans,p)),p,{kw}))}
-  else if(kw&&chance(.45)){replies.push(fill(pickS(pick(FB.ans,p)),p,{kw}))}
+  if(h.q.length&&chance(p.ty==='회피형'?.12:p.ty==='직진형'?.6:.45)){ask=pickS(pick(h.q,p));mem.asked=h.id}else mem.asked=null}
+ else if(/[?？]\s*$/.test(last)){replies.push(pickS(pick(L(`음 그건 생각 안 해봤어요 그쪽은요?|음 그건 생각 안 해봤어 너는?
+잘 모르겠어요 ㅎㅎ 그쪽은 어때요?|잘 모르겠어 ㅎㅎ 너는 어때?
+어려운 질문이네요 먼저 말해줘요|어려운 질문이네 먼저 말해줘`),p)))}
+ else{const asked=mem.asked;mem.asked=null;
+  if(asked){replies.push(pickS(pick(L(`아 그렇구나|아 그렇구나
+오 그랬어요?|오 그랬어?
+ㅎㅎ 알려줘서 고마워요|ㅎㅎ 알려줘서 고마워
+오 기억해둘게요|오 기억해둘게`),p)));score=1}
   else replies.push(pickS(pick(last.length<3?FB.q:FB.r,p)));
   if(last.length<3){mem.short=(mem.short||0)+1;if(mem.short>2){score=-1;mem.short=0}}else if(last.length>15&&score<1)score=1;
-  mem.asked=null;
-  if(chance(p.ty==='회피형'?.1:.55)){const q=mem.like&&chance(.25)?fill(pickS(R(FB.mem)),p,{m:mem.like}):pickS(pick(FB.new,p));ask=q;mem.asked=Object.entries(ASKQ).find(([k])=>q.includes(k))?.[1]||null}}
- if(hits.length&&!ask&&hits[0].id!=='smoke')mem.asked=hits[0].id;
+  if(!asked&&chance(p.ty==='회피형'?.1:.4)){ask=pickS(pick(FB.new,p));mem.asked='new'}}
+ 
  // 성격 / 이야기 요소
  const ty=TY[p.ty];
- if(replies.length<2&&!ask&&chance(p.ty==='안정형'?.12:.28))replies.push(pickS(pick(ty.r,p)));
- if(ask&&replies.length<2)replies.push(ask);else if(ask&&replies.length<3&&chance(.3))replies.push(ask);
- const h=new Date().getHours();
- if(mem.n===2&&chance(.3))replies.push(pickS(h<5?['이 시간에 안 자고 뭐 해요?','이 시간에 안 자고 뭐 해?']:h<11?['아침부터 부지런하네요','아침부터 부지런하네']:h<14?['점심시간이라 여유 있어요','점심시간이라 여유 있어']:h<18?['오후라 슬슬 졸려요','오후라 슬슬 졸림']:['저녁이라 마음이 말랑해졌어요','저녁이라 말랑해짐']));
- if(me.hobby&&mem.n===3&&chance(.5))replies.push(cz?`프로필에 ${me.hobby} 있던데 그거 진짜야?`:`프로필에 ${me.hobby} 있던데 진짜예요?`);
+ if(replies.length<2&&!ask&&!topic&&!/[?？]/.test(last)&&chance(.12))replies.push(pickS(pick(ty.r,p)));
+ if(ask)replies=[replies[0],ask];
+ if(me.hobby&&!topic&&!ask&&mem.n>=3&&!mem.prof){mem.prof=1;replies.push(cz?`근데 프로필에 ${me.hobby} 있던데 맞아?`:`근데 프로필에 ${me.hobby} 있던데 맞아요?`)}
  if(fake&&mem.n>=2&&chance(.6))replies=[...replies.slice(0,1),R(['요즘 코인으로 용돈 버는데 관심 있어요?','제가 아는 투자방 있는데 알려줄까요?','영상통화는 카메라가 고장 나서요.. 대신 투자 얘기 들어볼래요?','저 어제 서울이라 했나 부산이라 했나 ㅎㅎ'])];
  if(liar&&mem.n===3)replies.push('나 대학 다닐 때는 2G폰 썼는데.. 아 아니에요');
  if(liar&&/나이|몇 년생|거짓|진짜/.test(all)&&mem.n>3)replies=[`사실 ${real}살이에요.. 속여서 미안해요`];
